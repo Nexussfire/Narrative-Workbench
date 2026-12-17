@@ -1,0 +1,25 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="NarrativeWorkbench.App.Avalonia.ProjectNameWindow"
+        Width="460" Height="190" CanResize="False"
+        Icon="/Assets/NarrativeWorkbench.ico"
+        WindowStartupLocation="CenterOwner" Title="Create PluginBench Project">
+  <Grid Margin="14" RowDefinitions="Auto,Auto,*,Auto">
+    <TextBlock Classes="heading" Text="Create PluginBench Project" />
+    <TextBlock Grid.Row="1" Margin="0,4,0,10" Classes="caption"
+               Text="The source plugin will be copied and verified in a protected workspace." TextWrapping="Wrap" />
+    <Grid Grid.Row="2" ColumnDefinitions="Auto,*">
+      <TextBlock Margin="0,0,10,0" VerticalAlignment="Center" Classes="caption" Text="Project name" />
+      <TextBox x:Name="ProjectNameTextBox" Grid.Column="1" />
+    </Grid>
+    <StackPanel Grid.Row="3" Margin="0,12,0,0" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+      <Button MinWidth="80" Content="Cancel" Click="CancelClicked" />
+      <Button MinWidth="80" Click="ImportClicked">
+        <StackPanel Orientation="Horizontal" Spacing="5">
+          <Path Classes="button-icon" Data="{StaticResource Icon.Load}" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+          <TextBlock Text="Import" />
+        </StackPanel>
+      </Button>
+    </StackPanel>
+  </Grid>
+</Window>

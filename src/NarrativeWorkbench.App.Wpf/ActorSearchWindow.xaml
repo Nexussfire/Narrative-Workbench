@@ -1,0 +1,117 @@
+<Window x:Class="NarrativeWorkbench.App.Wpf.ActorSearchWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:NarrativeWorkbench.App.Wpf"
+        Title="Actor Search"
+        Width="1120"
+        Height="720"
+        MinWidth="820"
+        MinHeight="520"
+        Background="{DynamicResource Brush.ApplicationBackground}"
+        Foreground="{DynamicResource Brush.PrimaryText}">
+    <Grid Margin="12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="170" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Grid Margin="0,0,0,8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="2*" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBox x:Name="SearchTextBox"
+                     Margin="0,0,8,0"
+                     VerticalContentAlignment="Center"
+                     TextChanged="Filter_Changed"
+                     ToolTip="Search name, Editor ID, FormKey, plugin, race, or voice type" />
+            <ComboBox x:Name="SourceComboBox"
+                      Grid.Column="1"
+                      Margin="0,0,8,0"
+                      SelectionChanged="Filter_Changed" />
+            <ComboBox x:Name="KindComboBox"
+                      Grid.Column="2"
+                      Margin="0,0,8,0"
+                      SelectionChanged="Filter_Changed" />
+            <CheckBox x:Name="UniqueOnlyCheckBox"
+                      Grid.Column="3"
+                      Margin="0,0,12,0"
+                      VerticalAlignment="Center"
+                      Checked="Filter_Changed"
+                      Unchecked="Filter_Changed"
+                      Content="Unique only" />
+            <CheckBox x:Name="PlacedOnlyCheckBox"
+                      Grid.Column="4"
+                      VerticalAlignment="Center"
+                      Checked="Filter_Changed"
+                      Unchecked="Filter_Changed"
+                      Content="Has placement" />
+        </Grid>
+
+        <DataGrid x:Name="ActorDataGrid"
+                  Grid.Row="1"
+                  AutoGenerateColumns="False"
+                  IsReadOnly="True"
+                  SelectionMode="Single"
+                  SelectionChanged="ActorDataGrid_SelectionChanged"
+                  MouseDoubleClick="ActorDataGrid_MouseDoubleClick">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Name" Binding="{Binding DisplayName}" Width="1.5*" />
+                <DataGridTextColumn Header="Editor ID" Binding="{Binding EditorId}" Width="*" />
+                <DataGridTextColumn Header="FormKey" Binding="{Binding SourceIdentity}" Width="1.2*" />
+                <DataGridTextColumn Header="Plugin" Binding="{Binding SourcePlugin}" Width="*" />
+                <DataGridTextColumn Header="Scope" Binding="{Binding SourceScope, Converter={x:Static local:AuthorFacingDisplayTextConverter.Instance}}" Width="Auto" />
+                <DataGridTextColumn Header="Representation" Binding="{Binding Representation, Converter={x:Static local:AuthorFacingDisplayTextConverter.Instance}}" Width="Auto" />
+                <DataGridTextColumn Header="Record" Binding="{Binding RecordKind, Converter={x:Static local:AuthorFacingDisplayTextConverter.Instance}}" Width="Auto" />
+                <DataGridTextColumn Header="Unique" Binding="{Binding UniquenessState, Converter={x:Static local:AuthorFacingDisplayTextConverter.Instance}}" Width="Auto" />
+                <DataGridTextColumn Header="Placed refs" Binding="{Binding PlacedReferenceCount}" Width="Auto" />
+                <DataGridTextColumn Header="Voice" Binding="{Binding VoiceTypeDisplayName}" Width="*" />
+                <DataGridTextColumn Header="Race" Binding="{Binding RaceDisplayName}" Width="*" />
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <Grid Grid.Row="2" Margin="0,8,0,8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="3*" />
+                <ColumnDefinition Width="2*" />
+            </Grid.ColumnDefinitions>
+            <Border Padding="10" Style="{StaticResource Panel.Border}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <TextBlock x:Name="DetailsTextBlock" TextWrapping="Wrap" />
+                </ScrollViewer>
+            </Border>
+            <Border Grid.Column="1" Margin="8,0,0,0" Padding="10" Style="{StaticResource Panel.Border}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <TextBlock x:Name="DiagnosticsTextBlock" TextWrapping="Wrap" />
+                </ScrollViewer>
+            </Border>
+        </Grid>
+
+        <Grid Grid.Row="3">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBlock x:Name="SummaryTextBlock"
+                       VerticalAlignment="Center"
+                       Style="{StaticResource Text.Caption}" />
+            <Button x:Name="SelectButton"
+                    Grid.Column="1"
+                    MinWidth="84"
+                    Margin="0,0,8,0"
+                    Click="Select_Click"
+                    Content="Select"
+                    IsEnabled="False" />
+            <Button Grid.Column="2"
+                    MinWidth="84"
+                    Click="Close_Click"
+                    Content="Close" />
+        </Grid>
+    </Grid>
+</Window>

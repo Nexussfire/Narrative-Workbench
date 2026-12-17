@@ -1,0 +1,90 @@
+<Window x:Class="NarrativeWorkbench.App.Wpf.DiagnosticsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Narrative Workbench Diagnostics"
+        Width="760"
+        Height="460"
+        MinWidth="440"
+        MinHeight="280"
+        ResizeMode="CanResizeWithGrip"
+        WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource Brush.ApplicationBackground}"
+        Foreground="{DynamicResource Brush.PrimaryText}">
+    <Grid Margin="{DynamicResource SpacingInset.Medium}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <Grid Margin="0,0,0,8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBlock Style="{StaticResource Text.PrimaryHeading}"
+                       Text="Diagnostics" />
+            <Button x:Name="DockButton"
+                    Grid.Column="1"
+                    MinWidth="72"
+                    Click="DockButton_Click"
+                    Content="Dock"
+                    ToolTip="Return diagnostics to the main window" />
+        </Grid>
+
+        <Border Grid.Row="1"
+                Padding="6"
+                Style="{StaticResource Panel.Border}">
+            <ListBox x:Name="DiagnosticsListBox"
+                     SelectionChanged="DiagnosticsListBox_SelectionChanged"
+                     ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                     ScrollViewer.VerticalScrollBarVisibility="Auto">
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <Grid Margin="3">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="18" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Path x:Name="DiagnosticIcon"
+                                  Width="14"
+                                  Height="14"
+                                  VerticalAlignment="Top"
+                                  Data="{StaticResource Icon.Information}"
+                                  Fill="{DynamicResource Brush.DiagnosticInformation}"
+                                  Stretch="Uniform" />
+                            <StackPanel Grid.Column="1">
+                                <TextBlock FontWeight="SemiBold"
+                                           Text="{Binding Severity}" />
+                                <TextBlock Style="{StaticResource Text.Body}"
+                                           Text="{Binding Message}"
+                                           TextWrapping="Wrap" />
+                                <TextBlock Style="{StaticResource Text.Caption}"
+                                           Text="{Binding SourceContext}"
+                                           TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Grid>
+                        <DataTemplate.Triggers>
+                            <DataTrigger Binding="{Binding Severity}"
+                                         Value="Warning">
+                                <Setter TargetName="DiagnosticIcon"
+                                        Property="Data"
+                                        Value="{StaticResource Icon.Warning}" />
+                                <Setter TargetName="DiagnosticIcon"
+                                        Property="Fill"
+                                        Value="{DynamicResource Brush.DiagnosticWarning}" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding Severity}"
+                                         Value="Error">
+                                <Setter TargetName="DiagnosticIcon"
+                                        Property="Data"
+                                        Value="{StaticResource Icon.Error}" />
+                                <Setter TargetName="DiagnosticIcon"
+                                        Property="Fill"
+                                        Value="{DynamicResource Brush.DiagnosticError}" />
+                            </DataTrigger>
+                        </DataTemplate.Triggers>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </Border>
+    </Grid>
+</Window>

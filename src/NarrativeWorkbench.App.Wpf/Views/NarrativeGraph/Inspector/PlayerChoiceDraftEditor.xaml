@@ -1,0 +1,98 @@
+<UserControl
+    x:Class="NarrativeWorkbench.App.Wpf.PlayerChoiceDraftEditor" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:NarrativeWorkbench.App.Wpf">
+    <UserControl.Resources>
+        <ResourceDictionary
+            Source="NarrativeGraphInspectorTemplates.xaml" />
+    </UserControl.Resources>
+    <StackPanel>
+        <TextBlock
+            Style="{StaticResource Text.SectionHeading}"
+            Text="Choice behavior" />
+        <TextBlock
+            Margin="0,0,0,8"
+            Style="{StaticResource Text.Caption}"
+            TextWrapping="Wrap"
+            Text="{Binding SelectedChoiceMenuSummary}" />
+        <StackPanel
+            Orientation="Horizontal">
+            <Button
+                Margin="0,0,6,0"
+                Content="Move Up"
+                IsEnabled="{Binding CanMoveSelectedChoiceUp}"
+                Click="MoveSelectedChoiceUp_Click" />
+            <Button
+                Content="Move Down"
+                IsEnabled="{Binding CanMoveSelectedChoiceDown}"
+                Click="MoveSelectedChoiceDown_Click" />
+        </StackPanel>
+        <TextBlock
+            Margin="0,8,0,3"
+            Text="After selection" />
+        <ComboBox
+            DisplayMemberPath="Label"
+            ToolTip="Controls whether this authored choice may be offered again. This is not runtime preview state."
+            ItemsSource="{Binding ChoiceReofferPolicies}"
+            SelectedItem="{Binding SelectedChoiceReofferPolicy, Mode=TwoWay}" />
+        <TextBlock
+            Margin="0,3,0,0"
+            Style="{StaticResource Text.Caption}"
+            TextWrapping="Wrap"
+            Text="{Binding SelectedChoiceReofferPolicy.Description}" />
+        <TextBlock
+            Margin="0,8,0,3"
+            Text="Availability matching" />
+        <ComboBox
+            DisplayMemberPath="Label"
+            ItemsSource="{Binding ChoiceAvailabilityMatches}"
+            SelectedItem="{Binding SelectedChoiceAvailabilityMatch, Mode=TwoWay}" />
+        <TextBlock
+            Margin="0,3,0,0"
+            Style="{StaticResource Text.Caption}"
+            TextWrapping="Wrap"
+            Text="{Binding SelectedChoiceAvailabilityMatch.Description}" />
+        <TextBlock
+            Margin="0,8,0,3"
+            Text="Availability predicates" />
+        <ItemsControl
+            ItemsSource="{Binding SelectedChoicePredicates}">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <CheckBox
+                        Margin="0,2,0,2"
+                        IsChecked="{Binding IsSelected, Mode=TwoWay}">
+                        <StackPanel>
+                            <TextBlock
+                                Text="{Binding Label}" />
+                            <TextBlock
+                                Style="{StaticResource Text.Caption}"
+                                TextWrapping="Wrap"
+                                Text="{Binding Target}" />
+                        </StackPanel>
+                    </CheckBox>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <TextBlock
+            Margin="0,8,0,3"
+            Text="Reset trigger" />
+        <ComboBox
+            DisplayMemberPath="DisplayName"
+            ItemsSource="{Binding ChoiceResetTriggers}"
+            SelectedItem="{Binding SelectedChoiceResetTrigger, Mode=TwoWay}" />
+        <TextBlock
+            Margin="0,8,0,3"
+            Text="Choice note" />
+        <TextBox
+            MinHeight="54"
+            AcceptsReturn="True"
+            TextWrapping="Wrap"
+            Style="{StaticResource Inspector.EditableField}"
+            Text="{Binding SelectedChoiceAuthorNote, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" />
+        <TextBlock
+            Style="{StaticResource Text.SectionHeading}"
+            Text="Authored path" />
+        <TextBox
+            Style="{StaticResource InspectorReadOnlyText}"
+            Text="{Binding SelectedChoicePathSummary, Mode=OneWay}" />
+    </StackPanel>
+</UserControl>

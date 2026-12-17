@@ -1,0 +1,73 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:pluginBench="clr-namespace:NarrativeWorkbench.PluginBench;assembly=NarrativeWorkbench.PluginBench"
+        x:Class="NarrativeWorkbench.App.Avalonia.ProjectDetailsWindow"
+        x:DataType="pluginBench:PluginBenchProject"
+        Width="820" Height="560" MinWidth="640" MinHeight="420"
+        Icon="/Assets/NarrativeWorkbench.ico"
+        Title="PluginBench Project Details">
+  <Grid Margin="12" RowDefinitions="Auto,*,Auto">
+    <Border Classes="inspector-header">
+      <Grid ColumnDefinitions="*,Auto">
+        <StackPanel>
+          <TextBlock Classes="heading" Text="{Binding Manifest.ProjectDisplayName}" />
+          <TextBlock Margin="0,4,0,0" Classes="caption" Text="{Binding StatusMessage}" TextWrapping="Wrap" />
+        </StackPanel>
+        <Border Grid.Column="1" Classes="badge" VerticalAlignment="Center">
+          <TextBlock Text="{Binding BaselineStatus}" />
+        </Border>
+      </Grid>
+    </Border>
+
+    <ScrollViewer Grid.Row="1" Margin="0,8,0,8" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+      <StackPanel>
+        <TextBlock Classes="section-heading" Margin="0,4,0,6" Text="Project identity" />
+        <Border Classes="panel">
+          <Grid RowDefinitions="Auto,Auto,Auto" ColumnDefinitions="150,*">
+            <TextBlock Classes="caption" Text="Project directory" />
+            <TextBox Grid.Column="1" IsReadOnly="True" Text="{Binding ProjectDirectory}" />
+            <TextBlock Grid.Row="1" Margin="0,8,0,0" Classes="caption" Text="Project ID" />
+            <TextBlock Grid.Row="1" Grid.Column="1" Margin="8,8,0,0" Text="{Binding Manifest.ProjectId.Value}" />
+            <TextBlock Grid.Row="2" Margin="0,6,0,0" Classes="caption" Text="Adapter" />
+            <TextBlock Grid.Row="2" Grid.Column="1" Margin="8,6,0,0" Text="{Binding Manifest.AdapterId}" />
+          </Grid>
+        </Border>
+
+        <TextBlock Classes="section-heading" Text="Protected baseline" />
+        <Border Classes="panel">
+          <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="150,*">
+            <TextBlock Classes="caption" Text="Baseline path" />
+            <TextBox Grid.Column="1" IsReadOnly="True" Text="{Binding BaselinePath}" />
+            <TextBlock Grid.Row="1" Margin="0,8,0,0" Classes="caption" Text="Status" />
+            <TextBlock Grid.Row="1" Grid.Column="1" Margin="8,8,0,0" Text="{Binding BaselineStatus}" />
+          </Grid>
+        </Border>
+
+        <TextBlock Classes="section-heading" Text="Original source" />
+        <Border Classes="panel">
+          <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="150,*">
+            <TextBlock Classes="caption" Text="Original path" />
+            <TextBox Grid.Column="1" IsReadOnly="True" Text="{Binding Manifest.OriginalPluginPath}" />
+            <TextBlock Grid.Row="1" Margin="0,8,0,0" Classes="caption" Text="Status" />
+            <TextBlock Grid.Row="1" Grid.Column="1" Margin="8,8,0,0" Text="{Binding OriginalSourceStatus}" />
+          </Grid>
+        </Border>
+
+        <TextBlock Classes="section-heading" Text="Project-owned directories" />
+        <Border Classes="panel">
+          <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="150,*">
+            <TextBlock Classes="caption" Text="Drafts" />
+            <TextBox Grid.Column="1" IsReadOnly="True" Text="{Binding DraftsDirectory}" />
+            <TextBlock Grid.Row="1" Margin="0,8,0,0" Classes="caption" Text="Future output" />
+            <TextBox Grid.Row="1" Grid.Column="1" Margin="0,8,0,0" IsReadOnly="True" Text="{Binding OutputDirectory}" />
+          </Grid>
+        </Border>
+      </StackPanel>
+    </ScrollViewer>
+
+    <Grid Grid.Row="2" ColumnDefinitions="*,Auto">
+      <TextBlock VerticalAlignment="Center" Classes="caption" Text="Source and baseline files remain read-only." />
+      <Button Grid.Column="1" MinWidth="80" Content="Close" Click="CloseClicked" />
+    </Grid>
+  </Grid>
+</Window>

@@ -1,0 +1,49 @@
+<UserControl x:Class="NarrativeWorkbench.App.Wpf.QuestIntentView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:NarrativeWorkbench.App.Wpf">
+    <Grid Margin="10">
+        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+        <DockPanel Margin="0,0,0,8">
+            <TextBlock Style="{StaticResource Text.PrimaryHeading}" Text="Quest Intent"/>
+            <TextBlock x:Name="ModeNotice" Margin="12,4,0,0" Style="{StaticResource Text.Caption}"/>
+        </DockPanel>
+        <TabControl Grid.Row="1">
+            <TabItem Header="Overview">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <Grid Margin="8">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="150"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                        <TextBlock Text="Premise" Style="{StaticResource Text.Caption}"/><TextBox x:Name="PremiseBox" Grid.Column="1" LostFocus="Overview_LostFocus" TextWrapping="Wrap" AcceptsReturn="True" MinHeight="52"/>
+                        <TextBlock Grid.Row="1" Text="Purpose" Style="{StaticResource Text.Caption}"/><TextBox x:Name="PurposeBox" Grid.Row="1" Grid.Column="1" LostFocus="Overview_LostFocus"/>
+                        <TextBlock Grid.Row="2" Text="Primary goal" Style="{StaticResource Text.Caption}"/><TextBox x:Name="PrimaryGoalBox" Grid.Row="2" Grid.Column="1" LostFocus="Overview_LostFocus"/>
+                        <TextBlock Grid.Row="3" Text="Synopsis" Style="{StaticResource Text.Caption}"/><TextBox x:Name="SynopsisBox" Grid.Row="3" Grid.Column="1" LostFocus="Overview_LostFocus" TextWrapping="Wrap" AcceptsReturn="True" MinHeight="70"/>
+                        <TextBlock Grid.Row="4" Text="Player motivation" Style="{StaticResource Text.Caption}"/><TextBox x:Name="MotivationBox" Grid.Row="4" Grid.Column="1" LostFocus="Overview_LostFocus"/>
+                        <TextBlock Grid.Row="5" Text="Author notes" Style="{StaticResource Text.Caption}"/><TextBox x:Name="NotesBox" Grid.Row="5" Grid.Column="1" LostFocus="Overview_LostFocus" TextWrapping="Wrap" AcceptsReturn="True" MinHeight="70"/>
+                    </Grid>
+                </ScrollViewer>
+            </TabItem>
+            <TabItem Header="Cast">
+                <Grid Margin="8">
+                    <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                    <DataGrid x:Name="CastGrid" AutoGenerateColumns="False" IsReadOnly="True" SelectionChanged="CastGrid_SelectionChanged">
+                        <DataGrid.Columns><DataGridTextColumn Width="2*" Header="Cast member" Binding="{Binding DisplayName}"/><DataGridTextColumn Width="*" Header="Alignment" Binding="{Binding Alignment, Converter={x:Static local:AuthorFacingDisplayTextConverter.Instance}}"/><DataGridTextColumn Width="2*" Header="Identity" Binding="{Binding ActorIdentity.DisplayLabel}"/></DataGrid.Columns>
+                    </DataGrid>
+                    <WrapPanel Grid.Row="1" Margin="0,8,0,0">
+                        <TextBlock VerticalAlignment="Center" Text="Name" Margin="0,0,8,0"/><TextBox x:Name="CastNameBox" Width="180" LostFocus="CastEditor_LostFocus"/>
+                        <TextBlock VerticalAlignment="Center" Text="Alignment" Margin="12,0,8,0"/><ComboBox x:Name="AlignmentBox" Width="140" DisplayMemberPath="Label" SelectedValuePath="Value" SelectionChanged="AlignmentBox_SelectionChanged"/>
+                        <ComboBox x:Name="RoleKindBox" Width="150" Margin="12,0,0,0" DisplayMemberPath="Label" SelectedValuePath="Value"/><Button Margin="6,0,0,0" Content="Add Role" Click="AddRole_Click"/>
+                        <Button Margin="6,0,0,0" Content="Require Cast" Click="AddBindingRequirement_Click"/><Button Margin="12,0,0,0" Content="Add Unbound Cast Member" Click="AddCastMember_Click"/>
+                    </WrapPanel>
+                </Grid>
+            </TabItem>
+            <TabItem Header="Possible Outcomes">
+                <Grid Margin="8"><Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                    <DataGrid x:Name="OutcomeGrid" AutoGenerateColumns="False" IsReadOnly="True" SelectionChanged="OutcomeGrid_SelectionChanged"><DataGrid.Columns><DataGridTextColumn Width="2*" Header="Outcome" Binding="{Binding Title}"/><DataGridTextColumn Width="*" Header="Direction" Binding="{Binding Direction, Converter={x:Static local:AuthorFacingDisplayTextConverter.Instance}}"/><DataGridTextColumn Width="3*" Header="Description" Binding="{Binding Description}"/></DataGrid.Columns></DataGrid>
+                    <WrapPanel Grid.Row="1" Margin="0,8,0,0"><TextBox x:Name="OutcomeTitleBox" Width="220" LostFocus="OutcomeEditor_LostFocus"/><ComboBox x:Name="OutcomeDirectionBox" Width="130" Margin="6,0,0,0" DisplayMemberPath="Label" SelectedValuePath="Value" SelectionChanged="OutcomeEditor_SelectionChanged"/><TextBox x:Name="OutcomeDescriptionBox" Width="300" Margin="6,0,0,0" LostFocus="OutcomeEditor_LostFocus"/></WrapPanel>
+                    <Button Grid.Row="2" Margin="0,8,0,0" HorizontalAlignment="Left" Content="Add Outcome Placeholder" Click="AddOutcome_Click"/>
+                </Grid>
+            </TabItem>
+        </TabControl>
+    </Grid>
+</UserControl>

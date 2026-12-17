@@ -1,0 +1,35 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:NarrativeWorkbench.App.Avalonia"
+             x:Class="NarrativeWorkbench.App.Avalonia.DiagnosticListView"
+             x:DataType="local:WorkbenchShellViewModel">
+  <ListBox ItemsSource="{Binding Diagnostics}"
+           ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+           ScrollViewer.VerticalScrollBarVisibility="Auto">
+    <ListBox.Styles>
+      <Style Selector="ListBoxItem">
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      </Style>
+    </ListBox.Styles>
+    <ListBox.ItemTemplate>
+      <DataTemplate x:DataType="local:DiagnosticInspectionItem">
+        <Grid Margin="3,2" ColumnDefinitions="5,*">
+          <Border BorderBrush="{Binding Accent}" BorderThickness="3,0,0,0" />
+          <StackPanel Grid.Column="1" Margin="8,0,4,0" Spacing="2">
+            <Grid ColumnDefinitions="Auto,*">
+              <TextBlock FontWeight="SemiBold" Text="{Binding Severity}" />
+              <TextBlock Grid.Column="1"
+                         Margin="12,0,0,0"
+                         HorizontalAlignment="Right"
+                         Classes="caption"
+                         Text="{Binding SourceContext}"
+                         TextTrimming="CharacterEllipsis"
+                         ToolTip.Tip="{Binding SourceContext}" />
+            </Grid>
+            <TextBlock Text="{Binding Message}" TextWrapping="Wrap" />
+          </StackPanel>
+        </Grid>
+      </DataTemplate>
+    </ListBox.ItemTemplate>
+  </ListBox>
+</UserControl>

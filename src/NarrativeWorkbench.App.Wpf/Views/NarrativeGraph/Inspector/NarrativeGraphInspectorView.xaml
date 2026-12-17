@@ -1,0 +1,268 @@
+<UserControl x:Class="NarrativeWorkbench.App.Wpf.NarrativeGraphInspectorView"
+             x:Name="InspectorView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:NarrativeWorkbench.App.Wpf">
+            <Border
+                    Style="{StaticResource Panel.Border}">
+                <Border.Resources>
+                    <Style x:Key="InspectorReadOnlyText"
+                           TargetType="{x:Type TextBox}"
+                           BasedOn="{StaticResource Inspector.ReadOnlyText}" />
+                    <DataTemplate x:Key="InspectorDetailsTemplate">
+                        <local:NarrativeNodeDetailsView />
+                    </DataTemplate>
+                    <DataTemplate x:Key="InspectorDraftTemplate">
+                        <local:NarrativeNodeDraftView />
+                    </DataTemplate>
+                    <DataTemplate x:Key="InspectorSourceTemplate">
+                        <local:NarrativeNodeSourceView />
+                    </DataTemplate>
+                </Border.Resources>
+                <Grid Background="{DynamicResource Brush.InspectorBackground}">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <Border Grid.Row="0"
+                            Margin="-12,-12,-12,0"
+                            Padding="12"
+                            Background="{DynamicResource Brush.InspectorHeader}"
+                            BorderBrush="{DynamicResource Brush.Border}"
+                            BorderThickness="0,0,0,1">
+                        <StackPanel>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="30" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Path Width="22"
+                                      Height="22"
+                                      Margin="0,0,8,0"
+                                      HorizontalAlignment="Left"
+                                      VerticalAlignment="Top"
+                                      Data="{Binding SelectedNode.IconGeometry}"
+                                      Fill="{Binding SelectedNode.CategoryBrush}"
+                                      Stretch="Uniform" />
+                                <StackPanel Grid.Column="1">
+                                    <TextBox FontSize="16"
+                                             FontWeight="SemiBold"
+                                             Style="{StaticResource InspectorReadOnlyText}"
+                                             Text="{Binding SelectedNodeTitle, Mode=OneWay}" />
+                                    <TextBlock Margin="0,3,0,0"
+                                               Style="{StaticResource Text.Caption}">
+                                        <Run Text="{Binding SelectedNodeCategory, Mode=OneWay}" />
+                                        <Run Text="  |  " />
+                                        <Run Text="{Binding SelectedNodeConfidence, Mode=OneWay}" />
+                                    </TextBlock>
+                                    <TextBlock Margin="0,3,0,0"
+                                               Style="{StaticResource Text.Caption}"
+                                               Text="{Binding SelectedInspectorContextLabel}" />
+                                </StackPanel>
+                            </Grid>
+
+                            <WrapPanel Margin="30,8,0,0">
+                                <Border Style="{StaticResource Inspector.Badge}"
+                                        BorderBrush="{DynamicResource Brush.InspectorOwnership}">
+                                    <TextBlock FontSize="11"
+                                               FontWeight="SemiBold"
+                                               Text="{Binding SelectedInspectorOwnershipLabel}" />
+                                </Border>
+                                <Border>
+                                    <Border.Style>
+                                        <Style TargetType="{x:Type Border}"
+                                               BasedOn="{StaticResource Inspector.Badge}">
+                                            <Setter Property="BorderBrush"
+                                                    Value="{DynamicResource Brush.InspectorSupport}" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding SelectedInspectorSupport}"
+                                                             Value="PartiallySupported">
+                                                    <Setter Property="BorderBrush"
+                                                            Value="{DynamicResource Brush.DiagnosticWarning}" />
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding SelectedInspectorSupport}"
+                                                             Value="Unsupported">
+                                                    <Setter Property="BorderBrush"
+                                                            Value="{DynamicResource Brush.DiagnosticWarning}" />
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding SelectedInspectorSupport}"
+                                                             Value="InvalidSourceData">
+                                                    <Setter Property="BorderBrush"
+                                                            Value="{DynamicResource Brush.DiagnosticError}" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Border.Style>
+                                    <TextBlock FontSize="11"
+                                               Text="{Binding SelectedInspectorSupportLabel}" />
+                                </Border>
+                                <Border Style="{StaticResource Inspector.Badge}"
+                                        BorderBrush="{DynamicResource Brush.Border}">
+                                    <TextBlock FontSize="11"
+                                               Text="{Binding SelectedValidationSeverityLabel}" />
+                                </Border>
+                            </WrapPanel>
+
+                            <TextBlock Margin="30,4,0,0"
+                                       Text="{Binding InspectorSourceSafetyMessage}">
+                                <TextBlock.Style>
+                                    <Style TargetType="{x:Type TextBlock}"
+                                           BasedOn="{StaticResource Text.Caption}">
+                                        <Setter Property="Visibility"
+                                                Value="Collapsed" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsEditMode}"
+                                                         Value="True">
+                                                <Setter Property="Visibility"
+                                                        Value="Visible" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+
+                            <WrapPanel Margin="30,8,0,0">
+                                <Button Margin="0,0,6,0"
+                                        Click="ModifySelectedNode_Click"
+                                        local:ButtonIcon.Brush="{DynamicResource Brush.Category.Alias}"
+                                        local:ButtonIcon.Geometry="{StaticResource Icon.Edit}"
+                                        Content="Modify in Draft">
+                                    <Button.Style>
+                                        <Style TargetType="{x:Type Button}"
+                                               BasedOn="{StaticResource {x:Type Button}}">
+                                            <Setter Property="Visibility"
+                                                    Value="Collapsed" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding ShowModifySelectedNodeAction}"
+                                                             Value="True">
+                                                    <Setter Property="Visibility"
+                                                            Value="Visible" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Button.Style>
+                                </Button>
+                                <Button Margin="0,0,6,0"
+                                        Click="RevertSelectedNode_Click"
+                                        local:ButtonIcon.Brush="{DynamicResource Brush.DiagnosticWarning}"
+                                        local:ButtonIcon.Geometry="{StaticResource Icon.Refresh}"
+                                        Content="Revert Draft Changes">
+                                    <Button.Style>
+                                        <Style TargetType="{x:Type Button}"
+                                               BasedOn="{StaticResource {x:Type Button}}">
+                                            <Setter Property="Visibility"
+                                                    Value="Collapsed" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding ShowRevertSelectedNodeAction}"
+                                                             Value="True">
+                                                    <Setter Property="Visibility"
+                                                            Value="Visible" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Button.Style>
+                                </Button>
+                                <Button Click="DeleteSelectedNode_Click"
+                                        ToolTip="Delete the selected draft node (Delete)"
+                                        local:ButtonIcon.Brush="{DynamicResource Brush.PrimaryText}"
+                                        local:ButtonIcon.Geometry="{StaticResource Icon.Delete}"
+                                        Content="Delete Draft Node">
+                                    <Button.Style>
+                                        <Style TargetType="{x:Type Button}"
+                                               BasedOn="{StaticResource {x:Type Button}}">
+                                            <Setter Property="Visibility"
+                                                    Value="Collapsed" />
+                                            <Setter Property="Background"
+                                                    Value="{DynamicResource Brush.DiagnosticError}" />
+                                            <Setter Property="BorderBrush"
+                                                    Value="{DynamicResource Brush.DiagnosticError}" />
+                                            <Setter Property="Foreground"
+                                                    Value="{DynamicResource Brush.PrimaryText}" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding ShowDeleteSelectedNodeAction}"
+                                                             Value="True">
+                                                    <Setter Property="Visibility"
+                                                            Value="Visible" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Button.Style>
+                                </Button>
+                                <CheckBox x:Name="ConfirmDraftNodeDeletionCheckBox"
+                                          Margin="8,0,0,0"
+                                          VerticalAlignment="Center"
+                                          Click="ConfirmDraftNodeDeletion_Click"
+                                          Content="Confirm deletion"
+                                          ToolTip="Ask before deleting a draft node">
+                                    <CheckBox.Style>
+                                        <Style TargetType="{x:Type CheckBox}"
+                                               BasedOn="{StaticResource {x:Type CheckBox}}">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsEditMode}" Value="True">
+                                                    <Setter Property="Visibility" Value="Visible" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </CheckBox.Style>
+                                </CheckBox>
+                            </WrapPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Grid.Row="1"
+                            Margin="-12,0,-12,0"
+                            Background="{DynamicResource Brush.PanelBackground}"
+                            BorderBrush="{DynamicResource Brush.Border}"
+                            BorderThickness="0,0,0,1">
+                        <StackPanel Orientation="Horizontal">
+                            <RadioButton Content="Details"
+                                         GroupName="InspectorTabs"
+                                         IsChecked="{Binding Inspector.IsDetailsSelected, Mode=OneWay}"
+                                         Style="{StaticResource Inspector.TabButton}"
+                                         Tag="Details"
+                                         Click="InspectorTab_Click" />
+                            <RadioButton Content="Draft"
+                                         GroupName="InspectorTabs"
+                                         IsChecked="{Binding Inspector.IsDraftSelected, Mode=OneWay}"
+                                         Style="{StaticResource Inspector.TabButton}"
+                                         Tag="Draft"
+                                         Click="InspectorTab_Click" />
+                            <RadioButton Content="Source"
+                                         GroupName="InspectorTabs"
+                                         IsChecked="{Binding Inspector.IsSourceSelected, Mode=OneWay}"
+                                         Style="{StaticResource Inspector.TabButton}"
+                                         Tag="Source"
+                                         Click="InspectorTab_Click" />
+                        </StackPanel>
+                    </Border>
+
+                    <ScrollViewer x:Name="InspectorBodyScrollViewer"
+                                  Grid.Row="2"
+                                  Margin="0,8,0,0"
+                                  HorizontalScrollBarVisibility="Disabled"
+                                  VerticalScrollBarVisibility="Auto">
+                        <ContentControl Content="{Binding}">
+                            <ContentControl.Style>
+                                <Style TargetType="{x:Type ContentControl}">
+                                    <Setter Property="ContentTemplate" Value="{x:Null}" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding ActiveTab, ElementName=InspectorView}" Value="Details">
+                                            <Setter Property="ContentTemplate" Value="{StaticResource InspectorDetailsTemplate}" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding ActiveTab, ElementName=InspectorView}" Value="Draft">
+                                            <Setter Property="ContentTemplate" Value="{StaticResource InspectorDraftTemplate}" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding ActiveTab, ElementName=InspectorView}" Value="Source">
+                                            <Setter Property="ContentTemplate" Value="{StaticResource InspectorSourceTemplate}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </ContentControl.Style>
+                        </ContentControl>
+                    </ScrollViewer>
+                </Grid>
+            </Border>
+</UserControl>

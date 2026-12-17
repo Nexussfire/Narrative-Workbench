@@ -1,0 +1,68 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:NarrativeWorkbench.App.Avalonia"
+        x:Class="NarrativeWorkbench.App.Avalonia.ActorSearchWindow"
+        x:DataType="local:ActorSearchViewModel"
+        Width="1040" Height="640" MinWidth="760" MinHeight="440"
+        Icon="/Assets/NarrativeWorkbench.ico"
+        Title="Actor Search">
+  <Grid Margin="12" RowDefinitions="Auto,Auto,*,Auto,Auto">
+    <Grid ColumnDefinitions="*,Auto">
+      <StackPanel>
+        <TextBlock Classes="heading" Text="Actor Search" />
+        <TextBlock Classes="caption" Text="Resolved actor identities available to the selected plugin context." />
+      </StackPanel>
+      <TextBlock Grid.Column="1" VerticalAlignment="Bottom" Classes="caption" Text="{Binding Status}" />
+    </Grid>
+
+    <Grid Grid.Row="1" Margin="0,10,0,8" ColumnDefinitions="*,Auto,Auto">
+      <TextBox PlaceholderText="Search name, Editor ID, FormKey, race, or voice type"
+               Text="{Binding SearchText}" />
+      <CheckBox Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center"
+                Content="Unique only" IsChecked="{Binding UniqueOnly}" />
+      <CheckBox Grid.Column="2" Margin="12,0,0,0" VerticalAlignment="Center"
+                Content="Has placement" IsChecked="{Binding HasPlacement}" />
+    </Grid>
+
+    <DataGrid Grid.Row="2"
+              Classes="dense-grid"
+              AutoGenerateColumns="False"
+              IsReadOnly="True"
+              ItemsSource="{Binding Actors}"
+              SelectedItem="{Binding SelectedActor}">
+      <DataGrid.Columns>
+        <DataGridTextColumn Width="2*" Header="Name" Binding="{Binding DisplayName}" />
+        <DataGridTextColumn Width="1.5*" Header="Editor ID" Binding="{Binding EditorId}" />
+        <DataGridTextColumn Width="Auto" Header="Representation" Binding="{Binding Representation}" />
+        <DataGridTextColumn Width="Auto" Header="Unique" Binding="{Binding UniquenessState}" />
+        <DataGridTextColumn Width="Auto" Header="Placed" Binding="{Binding PlacedReferenceCount}" />
+        <DataGridTextColumn Width="1.3*" Header="Race" Binding="{Binding RaceDisplayName}" />
+        <DataGridTextColumn Width="1.3*" Header="Voice" Binding="{Binding VoiceTypeDisplayName}" />
+        <DataGridTextColumn Width="1.3*" Header="Plugin" Binding="{Binding SourcePlugin}" />
+        <DataGridTextColumn Width="2*" Header="Source identity" Binding="{Binding SourceIdentity}" />
+      </DataGrid.Columns>
+    </DataGrid>
+
+    <Border Grid.Row="3" Margin="0,8,0,0" Padding="8,6" Classes="panel">
+      <Grid ColumnDefinitions="Auto,*,Auto,*">
+        <TextBlock Classes="caption" Text="Selected" />
+        <TextBlock Grid.Column="1" Margin="8,0,16,0" FontWeight="SemiBold" Text="{Binding SelectedActor.DisplayName}" TextTrimming="CharacterEllipsis" />
+        <TextBlock Grid.Column="2" Classes="caption" Text="Identity" />
+        <TextBlock Grid.Column="3" Margin="8,0,0,0" Text="{Binding SelectedActor.SourceIdentity}" TextTrimming="CharacterEllipsis" />
+      </Grid>
+    </Border>
+
+    <Grid Grid.Row="4" Margin="0,8,0,0" ColumnDefinitions="*,Auto,Auto">
+      <Expander Header="Diagnostics" IsVisible="{Binding HasDiagnostics}">
+        <TextBlock Margin="8" Classes="caption" Text="{Binding Diagnostics}" TextWrapping="Wrap" MaxHeight="100" />
+      </Expander>
+      <Button Grid.Column="1" Margin="8,0" Click="HighlightClicked">
+        <StackPanel Orientation="Horizontal" Spacing="5">
+          <Path Classes="button-icon" Data="{StaticResource Icon.Highlight}" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+          <TextBlock Text="Highlight Related Quests" />
+        </StackPanel>
+      </Button>
+      <Button Grid.Column="2" Content="Close" Click="CloseClicked" />
+    </Grid>
+  </Grid>
+</Window>

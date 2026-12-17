@@ -1,0 +1,2 @@
+This catalog is an independently generated factual index of Papyrus declarations for interoperability. It contains script names, signatures, types, and structural metadata, but no original Papyrus source implementations. 
+Bethesda Game Studios and the relevant game names and APIs belong to their respective owners.

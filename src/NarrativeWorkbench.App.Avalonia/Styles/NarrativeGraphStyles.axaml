@@ -1,0 +1,55 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:NodifyM.Avalonia.Controls;assembly=NodifyM.Avalonia">
+  <Style Selector="controls|Node.narrative-node">
+    <Setter Property="Width" Value="252" />
+    <Setter Property="MinHeight" Value="28" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="Background" Value="#1D2229" />
+    <Setter Property="BorderBrush" Value="#4A5563" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="Template">
+      <ControlTemplate TargetType="controls:Node">
+        <Border Background="{TemplateBinding Background}"
+                BorderBrush="{TemplateBinding BorderBrush}"
+                BorderThickness="{TemplateBinding BorderThickness}"
+                CornerRadius="3">
+          <Grid ColumnDefinitions="18,*,18">
+            <ItemsControl Grid.Column="0"
+                          VerticalAlignment="Center"
+                          ItemsSource="{TemplateBinding Input}"
+                          ItemTemplate="{TemplateBinding InputConnectorTemplate}"
+                          Focusable="False" />
+            <ContentPresenter Grid.Column="1"
+                              Content="{TemplateBinding Content}"
+                              HorizontalContentAlignment="Stretch"
+                              VerticalContentAlignment="Stretch" />
+            <ItemsControl Grid.Column="2"
+                          VerticalAlignment="Center"
+                          ItemsSource="{TemplateBinding Output}"
+                          ItemTemplate="{TemplateBinding OutputConnectorTemplate}"
+                          Focusable="False" />
+          </Grid>
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+
+  <Style Selector="controls|Node.narrative-node:pointerover">
+    <Setter Property="BorderBrush" Value="#7A8DA3" />
+  </Style>
+
+  <Style Selector="controls|Node.narrative-node[IsSelected=True]">
+    <Setter Property="BorderBrush" Value="#66B8FF" />
+    <Setter Property="BorderThickness" Value="3" />
+  </Style>
+
+  <Style Selector="controls|NodifyEditorMinimap.workbench-minimap">
+    <Setter Property="MapBackground" Value="#EB151A20" />
+    <Setter Property="MapBorderBrush" Value="#3A424D" />
+    <Setter Property="NodeBrush" Value="#7B8EA8C2" />
+    <Setter Property="NodeBorderBrush" Value="#66717D" />
+    <Setter Property="ViewportBrush" Value="#352F81F7" />
+    <Setter Property="ViewportBorderBrush" Value="#58A6FF" />
+  </Style>
+</Styles>

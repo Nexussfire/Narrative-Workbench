@@ -1,0 +1,52 @@
+# .NET build output
+**/[Bb]in/
+**/[Oo]bj/
+**/[Pp]ublish/
+**/[Aa]pp[Pp]ackages/
+
+# Test and coverage output
+**/[Tt]est[Rr]esults/
+*.trx
+coverage/
+coverage.*
+
+# IDE and user-specific state
+.vs/
+.vscode/
+.idea/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+*.csproj.user
+
+# NuGet package output
+packages/
+*.nupkg
+*.snupkg
+
+# Narrative Workbench local data and generated research artifacts
+artifacts/nwmap/
+reflib/
+PluginBench/
+*.nwdraft
+*.nwmap
+*.nwref
+
+# Bethesda game files must remain local
+*.esm
+*.esp
+*.esl
+*.bsa
+*.ba2
+*.pex
+
+# Logs, temporary files, and operating-system metadata
+*.log
+*.tmp
+*.temp
+*.bak
+*~
+.DS_Store
+Thumbs.db
+Desktop.ini

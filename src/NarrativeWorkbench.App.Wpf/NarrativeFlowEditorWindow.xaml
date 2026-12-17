@@ -1,0 +1,390 @@
+<Window x:Class="NarrativeWorkbench.App.Wpf.NarrativeFlowEditorWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:NarrativeWorkbench.App.Wpf"
+        Title="Narrative Flow" Width="1040" Height="760"
+        MinWidth="800" MinHeight="560"
+        WindowStartupLocation="CenterOwner"
+        ToolTipService.InitialShowDelay="400"
+        ToolTipService.ShowDuration="30000"
+        Background="{DynamicResource Brush.ApplicationBackground}"
+        Foreground="{DynamicResource Brush.PrimaryText}">
+    <Window.Resources>
+        <Style x:Key="NarrativeFlow.HelpText" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource Brush.SecondaryText}" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="Margin" Value="0,3,0,6" />
+        </Style>
+        <Style x:Key="NarrativeFlow.OptionDescription" TargetType="TextBlock"
+               BasedOn="{StaticResource NarrativeFlow.HelpText}">
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="Margin" Value="0,3,0,0" />
+        </Style>
+        <Style TargetType="{x:Type ToolTip}">
+            <Setter Property="MaxWidth" Value="420" />
+            <Setter Property="Padding" Value="8" />
+            <Setter Property="Foreground" Value="{DynamicResource Brush.PrimaryText}" />
+            <Setter Property="Background" Value="{DynamicResource Brush.PanelBackground}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border}" />
+            <Setter Property="BorderThickness" Value="1" />
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="12">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="250" />
+            <ColumnDefinition Width="8" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Column="0">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <TextBlock Style="{StaticResource Text.SectionHeading}" Text="Conversations" />
+            <Grid Grid.Row="1" Margin="0,6,0,6">
+                <ListBox x:Name="ConversationList"
+                         DisplayMemberPath="Title"
+                         SelectionChanged="ConversationList_SelectionChanged"
+                         ScrollViewer.VerticalScrollBarVisibility="Auto"
+                         AutomationProperties.HelpText="Select an authored conversation to edit its intent and membership." />
+                <TextBlock x:Name="ConversationEmptyText"
+                           Margin="12"
+                           VerticalAlignment="Top"
+                           IsHitTestVisible="False"
+                           Style="{StaticResource NarrativeFlow.HelpText}"
+                           Text="No conversations yet. Select New to begin." />
+            </Grid>
+            <WrapPanel Grid.Row="2">
+                <Button x:Name="NewConversationButton" Margin="0,0,4,4"
+                        Click="NewConversation_Click" Content="New"
+                        ToolTip="Create an empty draft-owned conversation. Dialogue nodes are added separately in Narrative Graph."
+                        AutomationProperties.HelpText="Create an empty draft-owned conversation." />
+                <Button x:Name="MoveConversationUpButton" Margin="0,0,4,4"
+                        Click="MoveUp_Click" Content="Up" ToolTip="Move the selected conversation earlier in the authored local order." />
+                <Button x:Name="MoveConversationDownButton" Margin="0,0,4,4"
+                        Click="MoveDown_Click" Content="Down" ToolTip="Move the selected conversation later in the authored local order." />
+                <Button x:Name="DeleteConversationButton" Margin="0,0,4,4"
+                        Click="DeleteConversation_Click" Content="Delete" ToolTip="Remove the conversation while leaving its dialogue nodes recoverable as ungrouped nodes." />
+            </WrapPanel>
+        </Grid>
+        <GridSplitter Grid.Column="1" Width="4" HorizontalAlignment="Center" />
+
+        <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="8,0,4,0">
+                <Expander x:Name="ConversationGuideExpander"
+                          Header="Creating a conversation"
+                          Margin="0,0,0,12">
+                    <Border Margin="0,6,0,0" Padding="10"
+                            BorderBrush="{DynamicResource Brush.Border}"
+                            BorderThickness="1"
+                            Background="{DynamicResource Brush.PanelBackground}">
+                        <StackPanel>
+                            <TextBlock TextWrapping="Wrap" Text="1. Create and describe a conversation.&#x0a;2. Create dialogue nodes in Narrative Graph.&#x0a;3. Attach and order those nodes here.&#x0a;4. Add availability, satisfaction, and effects only when the story requires them.&#x0a;5. Save, then continue editing the graph." />
+                            <TextBlock x:Name="NextStepText"
+                                       Margin="0,8,0,0"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource Brush.Selection}"
+                                       TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+                </Expander>
+
+                <StackPanel x:Name="ConversationDetailsPanel">
+                    <TextBlock Style="{StaticResource Text.SectionHeading}" Text="Conversation intent" />
+                    <TextBlock Style="{StaticResource NarrativeFlow.HelpText}"
+                               Text="Describe when this conversation belongs, why it matters, and how often it may occur." />
+                    <TextBlock Margin="0,2,0,2" Text="Title" />
+                    <TextBox x:Name="TitleBox"
+                             ToolTip="An author-facing name for this conversation."
+                             AutomationProperties.HelpText="Enter an author-facing conversation title." />
+                    <Grid Margin="0,8,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="8" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="8" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="Placement" ToolTip="Where this conversation belongs relative to the authored quest flow." />
+                            <ComboBox x:Name="PlacementBox" DisplayMemberPath="Label" SelectedValuePath="Value"
+                                      SelectionChanged="IntentChoice_SelectionChanged"
+                                      AutomationProperties.HelpText="Choose where the conversation belongs in the narrative." />
+                            <TextBlock x:Name="PlacementDescriptionText" Style="{StaticResource NarrativeFlow.OptionDescription}" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Text="Necessity" ToolTip="Why the conversation matters to progression; this is separate from availability." />
+                            <ComboBox x:Name="NecessityBox" DisplayMemberPath="Label" SelectedValuePath="Value"
+                                      SelectionChanged="IntentChoice_SelectionChanged"
+                                      AutomationProperties.HelpText="Choose whether the conversation is required, optional, alternative, gating, or reactive." />
+                            <TextBlock x:Name="NecessityDescriptionText" Style="{StaticResource NarrativeFlow.OptionDescription}" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="4">
+                            <TextBlock Text="Occurrence" ToolTip="How often the conversation is intended to occur while it is available." />
+                            <ComboBox x:Name="OccurrenceBox" DisplayMemberPath="Label" SelectedValuePath="Value"
+                                      SelectionChanged="IntentChoice_SelectionChanged"
+                                      AutomationProperties.HelpText="Choose how often the conversation may occur." />
+                            <TextBlock x:Name="OccurrenceDescriptionText" Style="{StaticResource NarrativeFlow.OptionDescription}" />
+                        </StackPanel>
+                    </Grid>
+
+                    <StackPanel x:Name="PlacementStoryBeatPanel" Margin="0,8,0,0">
+                        <TextBlock Text="Placement story beat" />
+                        <ComboBox x:Name="PlacementStoryBeatBox"
+                                  DisplayMemberPath="DisplayLabel" SelectedValuePath="StoryBeatId"
+                                  ToolTip="Select the stable authored story beat used by this placement. This is not a Skyrim stage number."
+                                  AutomationProperties.HelpText="Select the authored story beat used by conversation placement." />
+                    </StackPanel>
+                    <StackPanel x:Name="CustomPlacementPanel" Margin="0,8,0,0">
+                        <TextBlock Text="Custom placement description" />
+                        <TextBox x:Name="CustomPlacementDescriptionBox"
+                                 ToolTip="Describe the intended placement without inventing an engine-specific trigger."
+                                 AutomationProperties.HelpText="Describe custom or undecided conversation placement." />
+                    </StackPanel>
+                    <StackPanel x:Name="OccurrenceStoryBeatPanel" Margin="0,8,0,0">
+                        <TextBlock Text="Occurrence story beat" />
+                        <ComboBox x:Name="OccurrenceStoryBeatBox"
+                                  DisplayMemberPath="DisplayLabel" SelectedValuePath="StoryBeatId"
+                                  ToolTip="Select the authored story beat that scopes the once-per-beat occurrence rule."
+                                  AutomationProperties.HelpText="Select the authored story beat used by the occurrence rule." />
+                    </StackPanel>
+                    <StackPanel x:Name="ResetDescriptionPanel" Margin="0,8,0,0">
+                        <TextBlock Text="Narrative reset description" />
+                        <TextBox x:Name="ResetDescriptionBox"
+                                 ToolTip="Describe the narrative reset that would allow this conversation to recur. No script or VMAD is generated."
+                                 AutomationProperties.HelpText="Describe the narrative reset required before this conversation may recur." />
+                    </StackPanel>
+
+                    <TextBlock Margin="0,8,0,2" Text="Author note" />
+                    <TextBox x:Name="AuthorNoteBox" AcceptsReturn="True" MinHeight="54" TextWrapping="Wrap"
+                             ToolTip="Optional private note for the author; it does not imply game behavior." />
+                    <Button x:Name="SaveConversationButton" Margin="0,10,0,0" HorizontalAlignment="Left"
+                            Click="SaveConversation_Click" Content="Save Conversation" />
+
+                    <Separator Margin="0,12" />
+                    <TextBlock Style="{StaticResource Text.SectionHeading}" Text="Dialogue Menus" />
+                    <TextBlock Style="{StaticResource NarrativeFlow.HelpText}"
+                               Text="Menus own the player-facing order of choices. Their graph connections remain authoritative for each path destination." />
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="230" />
+                            <ColumnDefinition Width="8" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <ListBox x:Name="DialogueMenuList" MinHeight="70"
+                                     DisplayMemberPath="DisplayLabel"
+                                     SelectionChanged="DialogueMenuList_SelectionChanged" />
+                            <WrapPanel Margin="0,5,0,0">
+                                <Button x:Name="NewDialogueMenuButton" Margin="0,0,4,4"
+                                        Click="NewDialogueMenu_Click" Content="New Menu" />
+                                <Button x:Name="DeleteDialogueMenuButton" Margin="0,0,4,4"
+                                        Click="DeleteDialogueMenu_Click" Content="Delete Menu" />
+                            </WrapPanel>
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <TextBlock x:Name="DialogueMenuEvidenceText"
+                                       Style="{StaticResource NarrativeFlow.HelpText}" />
+                            <ListBox x:Name="DialogueMenuChoiceList" MinHeight="88"
+                                     DisplayMemberPath="DisplayLabel"
+                                     SelectionChanged="DialogueMenuChoiceList_SelectionChanged" />
+                            <WrapPanel Margin="0,5,0,0">
+                                <Button x:Name="NewDialogueMenuChoiceButton" Margin="0,0,4,4"
+                                        Click="NewDialogueMenuChoice_Click" Content="New Choice" />
+                                <ComboBox x:Name="AvailablePlayerChoiceBox" Width="220" Margin="0,0,4,4"
+                                          DisplayMemberPath="DisplayLabel" />
+                                <Button x:Name="AddDialogueMenuChoiceButton" Margin="0,0,4,4"
+                                        Click="AddDialogueMenuChoice_Click" Content="Add Existing" />
+                                <Button x:Name="MoveDialogueMenuChoiceUpButton" Margin="0,0,4,4"
+                                        Click="MoveDialogueMenuChoiceUp_Click" Content="Up" />
+                                <Button x:Name="MoveDialogueMenuChoiceDownButton" Margin="0,0,4,4"
+                                        Click="MoveDialogueMenuChoiceDown_Click" Content="Down" />
+                                <Button x:Name="RemoveDialogueMenuChoiceButton" Margin="0,0,4,4"
+                                        Click="RemoveDialogueMenuChoice_Click" Content="Detach" />
+                            </WrapPanel>
+                            <Grid Margin="0,5,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="190" />
+                                    <ColumnDefinition Width="8" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock Text="Reoffer behavior" />
+                                    <ComboBox x:Name="ChoiceReofferPolicyBox"
+                                              DisplayMemberPath="Label" SelectedValuePath="Value" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock Text="Reset trigger identity (when required)" />
+                                    <TextBox x:Name="ChoiceResetTriggerBox" />
+                                </StackPanel>
+                            </Grid>
+                            <TextBlock Margin="0,5,0,0" Text="Choice availability (optional)" />
+                            <ComboBox x:Name="ChoiceAvailabilityMatchBox" Width="190"
+                                      HorizontalAlignment="Left"
+                                      DisplayMemberPath="Label" SelectedValuePath="Value" />
+                            <ListBox x:Name="ChoiceAvailabilityPredicateList" MinHeight="54"
+                                     SelectionMode="Multiple" DisplayMemberPath="Description"
+                                     ToolTip="Select conversation-owned predicates that determine whether this choice is offered." />
+                            <TextBlock x:Name="ChoicePathSummaryText" Margin="0,5,0,0"
+                                       Style="{StaticResource NarrativeFlow.HelpText}" />
+                            <WrapPanel>
+                                <Button x:Name="SaveDialogueMenuChoiceButton" Margin="0,0,4,4"
+                                        Click="SaveDialogueMenuChoice_Click" Content="Save Choice Policy" />
+                                <Button x:Name="ReturnDialogueMenuChoiceButton" Margin="0,0,4,4"
+                                        Click="ReturnDialogueMenuChoice_Click" Content="Return to This Menu" />
+                                <ComboBox x:Name="OtherDialogueMenuBox" Width="190" Margin="0,0,4,4"
+                                          DisplayMemberPath="DisplayLabel"
+                                          SelectionChanged="Input_SelectionChanged" />
+                                <Button x:Name="TransitionDialogueMenuChoiceButton" Margin="0,0,4,4"
+                                        Click="TransitionDialogueMenuChoice_Click" Content="Enter Menu" />
+                                <Button x:Name="EndDialogueMenuChoiceButton" Margin="0,0,4,4"
+                                        Click="EndDialogueMenuChoice_Click" Content="End Conversation" />
+                            </WrapPanel>
+                        </StackPanel>
+                    </Grid>
+
+                    <Separator Margin="0,12" />
+                    <TextBlock Style="{StaticResource Text.SectionHeading}" Text="Conversation dialogue" />
+                    <TextBlock Style="{StaticResource NarrativeFlow.HelpText}"
+                               Text="Attach graph-owned dialogue nodes to this conversation and preserve only the local order intended by the author." />
+                    <Grid Margin="0,2,0,6">
+                        <ListBox x:Name="NodeMembershipList" MinHeight="72" DisplayMemberPath="DisplayTitle"
+                                 SelectionChanged="NodeMembershipList_SelectionChanged"
+                                 AutomationProperties.HelpText="Dialogue nodes currently assigned to this conversation in local order." />
+                        <TextBlock x:Name="NodeMembershipEmptyText" Margin="10" IsHitTestVisible="False"
+                                   Style="{StaticResource NarrativeFlow.HelpText}"
+                                   Text="No dialogue nodes are attached. Create nodes in Narrative Graph, then attach them here." />
+                    </Grid>
+                    <WrapPanel>
+                        <Button x:Name="MoveNodeUpButton" Margin="0,0,4,4" Click="MoveNodeUp_Click" Content="Up" />
+                        <Button x:Name="MoveNodeDownButton" Margin="0,0,4,4" Click="MoveNodeDown_Click" Content="Down" />
+                        <Button x:Name="RemoveNodeMembershipButton" Margin="0,0,8,4" Click="RemoveNodeMembership_Click" Content="Detach"
+                                ToolTip="Remove this node from the conversation without deleting the node." />
+                        <ComboBox x:Name="UngroupedNodeBox" Width="220" Margin="0,0,4,4" DisplayMemberPath="DisplayTitle"
+                                  SelectionChanged="Input_SelectionChanged"
+                                  ToolTip="Draft dialogue nodes not currently assigned to a conversation." />
+                        <Button x:Name="AddNodeMembershipButton" Margin="0,0,4,4" Click="AddNodeMembership_Click" Content="Add Ungrouped" />
+                    </WrapPanel>
+                    <Grid Margin="0,6,0,0">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="8"/><ColumnDefinition Width="190"/></Grid.ColumnDefinitions>
+                        <StackPanel><TextBlock Text="Node title"/><TextBox x:Name="NodeTitleBox"/></StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Text="Terminal behavior" ToolTip="Authored path intent only; it does not fabricate a Bethesda continuation or terminal record." />
+                            <ComboBox x:Name="TerminalKindBox" DisplayMemberPath="Label" SelectedValuePath="Value"
+                                      SelectionChanged="TerminalKindBox_SelectionChanged" />
+                            <TextBlock x:Name="TerminalDescriptionText" Style="{StaticResource NarrativeFlow.OptionDescription}" />
+                        </StackPanel>
+                    </Grid>
+                    <TextBlock Margin="0,6,0,2" Text="Dialogue / choice text" />
+                    <TextBox x:Name="NodeDialogueBox" MinHeight="54" AcceptsReturn="True" TextWrapping="Wrap" />
+                    <TextBlock Margin="0,6,0,2" Text="Node author note" />
+                    <TextBox x:Name="NodeNoteBox" MinHeight="40" AcceptsReturn="True" TextWrapping="Wrap" />
+                    <Button x:Name="SaveNodeButton" Margin="0,6,0,0" HorizontalAlignment="Left" Click="SaveNode_Click" Content="Save Node" />
+
+                    <Separator Margin="0,12" />
+                    <TextBlock Style="{StaticResource Text.SectionHeading}" Text="When this conversation is available (optional)" />
+                    <TextBlock Style="{StaticResource NarrativeFlow.HelpText}"
+                               Text="Availability controls when the conversation may appear. It does not by itself make the conversation required or advance the story." />
+                    <ComboBox x:Name="AvailabilityMatchBox" Width="180" HorizontalAlignment="Left"
+                              DisplayMemberPath="Label" SelectedValuePath="Value"
+                              SelectionChanged="AvailabilityMatchBox_SelectionChanged" />
+                    <TextBlock x:Name="AvailabilityMatchDescriptionText" Style="{StaticResource NarrativeFlow.OptionDescription}" />
+                    <ListBox x:Name="PredicateList" Margin="0,6" MinHeight="72" DisplayMemberPath="Description"
+                             SelectionChanged="Input_SelectionChanged" />
+                    <Grid>
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="210"/><ColumnDefinition Width="8"/><ColumnDefinition Width="*"/><ColumnDefinition Width="8"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                        <ComboBox x:Name="PredicateKindBox" DisplayMemberPath="Label" SelectedValuePath="Value"
+                                  SelectionChanged="PredicateKindBox_SelectionChanged" />
+                        <TextBox x:Name="PredicateTargetBox" Grid.Column="2"
+                                 AutomationProperties.HelpText="Enter the stable authoring identity required by the selected predicate." />
+                        <TextBox x:Name="PredicateDescriptionBox" Grid.Column="4"
+                                 ToolTip="Optional human-readable intent or unresolved detail."
+                                 AutomationProperties.HelpText="Enter an optional human-readable explanation." />
+                    </Grid>
+                    <TextBlock x:Name="PredicateKindDescriptionText" Style="{StaticResource NarrativeFlow.OptionDescription}" />
+                    <TextBlock x:Name="PredicateTargetHelpText" Style="{StaticResource NarrativeFlow.OptionDescription}" />
+                    <ComboBox x:Name="PredicateStateBox" Width="240" Margin="0,6,0,0" HorizontalAlignment="Left"
+                              DisplayMemberPath="Label" SelectedValuePath="Value"
+                              SelectionChanged="PredicateStateBox_SelectionChanged" />
+                    <TextBlock x:Name="PredicateStateDescriptionText" Style="{StaticResource NarrativeFlow.OptionDescription}" />
+                    <WrapPanel Margin="0,6,0,0">
+                        <Button x:Name="AddPredicateButton" Margin="0,0,4,0" Click="AddPredicate_Click" Content="Add Predicate" />
+                        <Button x:Name="RemovePredicateButton" Click="RemovePredicate_Click" Content="Remove" />
+                    </WrapPanel>
+
+                    <Separator Margin="0,12" />
+                    <TextBlock Style="{StaticResource Text.SectionHeading}" Text="What completes this conversation (optional)" />
+                    <TextBlock Style="{StaticResource NarrativeFlow.HelpText}"
+                               Text="Define what proves this conversation has fulfilled its narrative purpose. This is separate from what becomes available afterward." />
+                    <ListBox x:Name="SatisfactionList" Margin="0,6" MinHeight="54"
+                             SelectionChanged="Input_SelectionChanged">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding Converter={x:Static local:AuthorFacingDisplayTextConverter.Instance}}" />
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                    <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="240"/><ColumnDefinition Width="8"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                        <ComboBox x:Name="SatisfactionKindBox" DisplayMemberPath="Label" SelectedValuePath="Value"
+                                  SelectionChanged="SatisfactionKindBox_SelectionChanged" />
+                        <TextBox x:Name="SatisfactionTargetBox" Grid.Column="2"
+                                 AutomationProperties.HelpText="Enter the stable authoring identity whose state satisfies this conversation." />
+                    </Grid>
+                    <TextBlock x:Name="SatisfactionDescriptionText" Style="{StaticResource NarrativeFlow.OptionDescription}" />
+                    <WrapPanel Margin="0,6,0,0">
+                        <Button x:Name="AddSatisfactionButton" Margin="0,0,4,0" Click="AddSatisfaction_Click" Content="Add Declaration" />
+                        <Button x:Name="RemoveSatisfactionButton" Click="RemoveSatisfaction_Click" Content="Remove" />
+                    </WrapPanel>
+
+                    <Separator Margin="0,12" />
+                    <TextBlock Style="{StaticResource Text.SectionHeading}" Text="What happens afterward (optional)" />
+                    <TextBlock Style="{StaticResource NarrativeFlow.HelpText}"
+                               Text="Describe a structured narrative-state change after dialogue. This remains authoring intent and does not choose CTDA, VMAD, or Papyrus." />
+                    <ListBox x:Name="EffectList" Margin="0,6" MinHeight="54" DisplayMemberPath="Description"
+                             SelectionChanged="Input_SelectionChanged" />
+                    <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="210"/><ColumnDefinition Width="8"/><ColumnDefinition Width="190"/><ColumnDefinition Width="8"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                        <ComboBox x:Name="EffectKindBox" DisplayMemberPath="Label" SelectedValuePath="Value"
+                                  SelectionChanged="EffectChoice_SelectionChanged" />
+                        <ComboBox x:Name="EffectTargetKindBox" Grid.Column="2" DisplayMemberPath="Label" SelectedValuePath="Value"
+                                  SelectionChanged="EffectChoice_SelectionChanged" />
+                        <TextBox x:Name="EffectTargetBox" Grid.Column="4"
+                                 AutomationProperties.HelpText="Enter the stable authoring identity affected by this progression effect." />
+                    </Grid>
+                    <TextBlock x:Name="EffectDescriptionText" Style="{StaticResource NarrativeFlow.OptionDescription}" />
+                    <TextBlock x:Name="EffectTargetDescriptionText" Style="{StaticResource NarrativeFlow.OptionDescription}" />
+                    <WrapPanel Margin="0,6,0,0">
+                        <Button x:Name="AddEffectButton" Margin="0,0,4,0" Click="AddEffect_Click" Content="Add Effect" />
+                        <Button x:Name="RemoveEffectButton" Click="RemoveEffect_Click" Content="Remove" />
+                    </WrapPanel>
+
+                    <Separator Margin="0,12" />
+                    <TextBlock Style="{StaticResource Text.SectionHeading}" Text="Action / Scene intent (advanced, optional)" />
+                    <TextBlock Style="{StaticResource NarrativeFlow.HelpText}"
+                               Text="Use these only when a supported declarative effect cannot express the intent. They remain planning placeholders." />
+                    <TextBox x:Name="ActionBox"
+                             ToolTip="Describe required custom behavior only when no supported declarative effect represents it. No script or VMAD is generated."
+                             AutomationProperties.HelpText="Describe an optional custom action intent." />
+                    <Button x:Name="AddActionButton" Margin="0,6,0,0" HorizontalAlignment="Left" Click="AddAction_Click" Content="Add Action Intent" />
+                    <TextBox x:Name="SceneBox" Margin="0,8,0,0"
+                             ToolTip="Describe the narrative purpose of a Scene placeholder. Spatial, package, and world setup must be completed in Creation Kit."
+                             AutomationProperties.HelpText="Describe an optional narrative Scene intent." />
+                    <Button x:Name="AddSceneButton" Margin="0,6,0,10" HorizontalAlignment="Left" Click="AddScene_Click" Content="Add Scene Intent" />
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+
+        <Grid Grid.Row="1" Grid.ColumnSpan="3" Margin="0,10,0,0">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+            <TextBlock VerticalAlignment="Center" Foreground="{DynamicResource Brush.SecondaryText}" TextWrapping="Wrap"
+                       Text="Draft-owned intent only. No Bethesda records, CTDA, SCEN, VMAD, or Papyrus are generated." />
+            <Button Grid.Column="1" MinWidth="80" Margin="12,0,0,0" Click="Close_Click" Content="Close" />
+        </Grid>
+    </Grid>
+</Window>

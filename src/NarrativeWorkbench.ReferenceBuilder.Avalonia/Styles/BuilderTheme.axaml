@@ -1,0 +1,96 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Styles.Resources>
+    <SolidColorBrush x:Key="Builder.ApplicationBackground">#14171B</SolidColorBrush>
+    <SolidColorBrush x:Key="Builder.PanelBackground">#1C2026</SolidColorBrush>
+    <SolidColorBrush x:Key="Builder.PanelRaised">#252B33</SolidColorBrush>
+    <SolidColorBrush x:Key="Builder.Border">#3A424D</SolidColorBrush>
+    <SolidColorBrush x:Key="Builder.BorderStrong">#66717D</SolidColorBrush>
+    <SolidColorBrush x:Key="Builder.TextPrimary">#F2F4F7</SolidColorBrush>
+    <SolidColorBrush x:Key="Builder.TextSecondary">#AAB2BD</SolidColorBrush>
+    <SolidColorBrush x:Key="Builder.TextDisabled">#737D89</SolidColorBrush>
+    <SolidColorBrush x:Key="Builder.Accent">#2F81F7</SolidColorBrush>
+    <SolidColorBrush x:Key="Builder.SelectionMuted">#244F78</SolidColorBrush>
+    <SolidColorBrush x:Key="Builder.ScrollTrack">#171B20</SolidColorBrush>
+    <SolidColorBrush x:Key="Builder.ScrollThumb">#66717D</SolidColorBrush>
+  </Styles.Resources>
+
+  <Style Selector="Window">
+    <Setter Property="Background" Value="{StaticResource Builder.ApplicationBackground}" />
+    <Setter Property="Foreground" Value="{StaticResource Builder.TextPrimary}" />
+    <Setter Property="FontFamily" Value="avares://Avalonia.Fonts.Inter/Assets#Inter" />
+    <Setter Property="FontSize" Value="13" />
+  </Style>
+  <Style Selector="Border.panel">
+    <Setter Property="Background" Value="{StaticResource Builder.PanelBackground}" />
+    <Setter Property="BorderBrush" Value="{StaticResource Builder.Border}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="0" />
+    <Setter Property="Padding" Value="12" />
+  </Style>
+  <Style Selector="TextBlock.heading">
+    <Setter Property="FontSize" Value="18" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Foreground" Value="{StaticResource Builder.TextPrimary}" />
+  </Style>
+  <Style Selector="TextBlock.section-heading">
+    <Setter Property="Margin" Value="0,12,0,6" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style Selector="TextBlock.caption">
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="Foreground" Value="{StaticResource Builder.TextSecondary}" />
+  </Style>
+  <Style Selector="Button">
+    <Setter Property="MinHeight" Value="28" />
+    <Setter Property="Padding" Value="8,4" />
+    <Setter Property="Background" Value="{StaticResource Builder.PanelRaised}" />
+    <Setter Property="Foreground" Value="{StaticResource Builder.TextPrimary}" />
+    <Setter Property="BorderBrush" Value="{StaticResource Builder.Border}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="3" />
+  </Style>
+  <Style Selector="Button:pointerover, Button:focus-visible">
+    <Setter Property="BorderBrush" Value="{StaticResource Builder.Accent}" />
+  </Style>
+  <Style Selector="Button:pressed">
+    <Setter Property="Background" Value="{StaticResource Builder.SelectionMuted}" />
+  </Style>
+  <Style Selector="Button:disabled">
+    <Setter Property="Foreground" Value="{StaticResource Builder.TextDisabled}" />
+    <Setter Property="Opacity" Value="0.62" />
+  </Style>
+  <Style Selector="TextBox">
+    <Setter Property="MinHeight" Value="28" />
+    <Setter Property="Padding" Value="8,4" />
+    <Setter Property="Background" Value="{StaticResource Builder.PanelRaised}" />
+    <Setter Property="Foreground" Value="{StaticResource Builder.TextPrimary}" />
+    <Setter Property="BorderBrush" Value="{StaticResource Builder.Border}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="3" />
+    <Setter Property="CaretBrush" Value="{StaticResource Builder.TextPrimary}" />
+    <Setter Property="SelectionBrush" Value="{StaticResource Builder.Accent}" />
+  </Style>
+  <Style Selector="TextBox:focus-visible">
+    <Setter Property="BorderBrush" Value="{StaticResource Builder.Accent}" />
+  </Style>
+  <Style Selector="ProgressBar">
+    <Setter Property="Height" Value="14" />
+    <Setter Property="Background" Value="{StaticResource Builder.ScrollTrack}" />
+    <Setter Property="Foreground" Value="{StaticResource Builder.Accent}" />
+    <Setter Property="BorderBrush" Value="{StaticResource Builder.Border}" />
+  </Style>
+  <Style Selector="ScrollViewer"><Setter Property="Background" Value="Transparent" /></Style>
+  <Style Selector="ScrollBar"><Setter Property="Background" Value="{StaticResource Builder.ScrollTrack}" /></Style>
+  <Style Selector="ScrollBar /template/ Thumb">
+    <Setter Property="Background" Value="{StaticResource Builder.ScrollThumb}" />
+    <Setter Property="CornerRadius" Value="2" />
+  </Style>
+  <Style Selector="ToolTip">
+    <Setter Property="Background" Value="{StaticResource Builder.PanelRaised}" />
+    <Setter Property="Foreground" Value="{StaticResource Builder.TextPrimary}" />
+    <Setter Property="BorderBrush" Value="{StaticResource Builder.BorderStrong}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="3" />
+  </Style>
+</Styles>

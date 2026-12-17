@@ -1,0 +1,13 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="NarrativeWorkbench.App.Avalonia.App"
+             RequestedThemeVariant="Dark">
+  <Application.Styles>
+    <FluentTheme DensityStyle="Compact" />
+    <StyleInclude Source="avares://Avalonia.Controls.DataGrid/Themes/Fluent.xaml" />
+    <StyleInclude Source="avares://NodifyM.Avalonia/Styles/ControlStyles.axaml" />
+    <StyleInclude Source="/Styles/WorkbenchIcons.axaml" />
+    <StyleInclude Source="/Styles/WorkbenchTheme.axaml" />
+    <StyleInclude Source="/Styles/NarrativeGraphStyles.axaml" />
+  </Application.Styles>
+</Application>

@@ -1,0 +1,69 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:NarrativeWorkbench.App.Avalonia"
+        x:Class="NarrativeWorkbench.App.Avalonia.ReferenceLibraryWindow"
+        x:DataType="local:WorkbenchShellViewModel"
+        mc:Ignorable="d"
+        Width="980" Height="600" MinWidth="720" MinHeight="440"
+        Icon="/Assets/NarrativeWorkbench.ico"
+        Title="Reference Library">
+  <Grid Margin="12" RowDefinitions="Auto,Auto,Auto,*,Auto,150">
+    <Grid ColumnDefinitions="*,Auto,Auto">
+      <StackPanel>
+        <TextBlock Classes="heading" Text="Reference Library" />
+        <TextBlock Classes="caption" Text="Read-only NWREF caches used for identity resolution." />
+      </StackPanel>
+      <Button Grid.Column="1" Margin="0,0,6,0" IsEnabled="{Binding CanRefreshReferenceLibrary}" Click="RefreshClicked">
+        <StackPanel Orientation="Horizontal" Spacing="5">
+          <Path Classes="button-icon" Data="{StaticResource Icon.Refresh}" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+          <TextBlock Text="Refresh" />
+        </StackPanel>
+      </Button>
+      <Button Grid.Column="2" Click="OpenFolderClicked">
+        <StackPanel Orientation="Horizontal" Spacing="5">
+          <Path Classes="button-icon" Data="{StaticResource Icon.Folder}" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+          <TextBlock Text="Open Folder" />
+        </StackPanel>
+      </Button>
+    </Grid>
+
+    <Grid Grid.Row="1" Margin="0,10,0,8" ColumnDefinitions="Auto,*">
+      <TextBlock VerticalAlignment="Center" Classes="caption" Text="Library path" />
+      <TextBox Grid.Column="1" Margin="10,0,0,0" IsReadOnly="True" Text="{Binding ReferenceLibraryPath}" />
+    </Grid>
+
+    <Border Grid.Row="2" Margin="0,0,0,8" Padding="8,6" Classes="panel">
+      <TextBlock Text="{Binding ReferenceContextSummary}" TextWrapping="Wrap" />
+    </Border>
+
+    <DataGrid Grid.Row="3"
+              Classes="dense-grid"
+              AutoGenerateColumns="False"
+              IsReadOnly="True"
+              ItemsSource="{Binding ReferenceRequirements}">
+      <DataGrid.Columns>
+        <DataGridTextColumn Width="2*" Header="Source plugin" Binding="{Binding SourcePlugin}" />
+        <DataGridTextColumn Width="Auto" Header="Status" Binding="{Binding Status}" />
+        <DataGridTextColumn Width="Auto" Header="Identities" Binding="{Binding IdentityCount}" />
+        <DataGridTextColumn Width="Auto" Header="Actors" Binding="{Binding ActorCount}" />
+        <DataGridTextColumn Width="3*" Header="Cache" Binding="{Binding CachePath}" />
+        <DataGridTextColumn Width="2*" Header="Diagnostic" Binding="{Binding Diagnostic}" />
+      </DataGrid.Columns>
+    </DataGrid>
+
+    <TextBlock Grid.Row="4" Margin="0,10,0,5" Classes="section-heading" Text="Diagnostics" />
+    <ListBox Grid.Row="5" ItemsSource="{Binding ReferenceDiagnostics}">
+      <ListBox.ItemTemplate>
+        <DataTemplate x:DataType="local:ReferenceDiagnosticInspectionItem">
+          <Grid Margin="5,4" ColumnDefinitions="90,*,2*">
+            <TextBlock FontWeight="SemiBold" Text="{Binding Severity}" />
+            <TextBlock Grid.Column="1" Margin="8,0" Text="{Binding Message}" TextWrapping="Wrap" />
+            <TextBlock Grid.Column="2" Classes="caption" Text="{Binding SourceContext}" TextWrapping="Wrap" />
+          </Grid>
+        </DataTemplate>
+      </ListBox.ItemTemplate>
+    </ListBox>
+  </Grid>
+</Window>

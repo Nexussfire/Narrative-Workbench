@@ -1,0 +1,19 @@
+<UserControl
+    x:Class="NarrativeWorkbench.App.Wpf.NpcResponseDraftEditor" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:NarrativeWorkbench.App.Wpf">
+    <UserControl.Resources>
+        <ResourceDictionary
+            Source="NarrativeGraphInspectorTemplates.xaml" />
+    </UserControl.Resources>
+    <StackPanel>
+        <TextBlock
+            Margin="0,8,0,3"
+            Style="{StaticResource Text.Caption}"
+            Text="Speaker Quest Alias" />
+        <ComboBox
+            DisplayMemberPath="DisplayName"
+            ToolTip="Assigns an authoring-owned Quest Alias role. Draft aliases do not have Skyrim Alias IDs."
+            ItemsSource="{Binding AvailableSpeakerAliases}"
+            SelectedItem="{Binding SelectedSpeakerAlias, Mode=TwoWay}"
+            IsEnabled="{Binding CanSelectSpeakerAlias}" />
+    </StackPanel>
+</UserControl>

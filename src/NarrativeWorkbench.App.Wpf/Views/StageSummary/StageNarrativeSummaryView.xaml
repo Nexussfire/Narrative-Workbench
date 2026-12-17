@@ -1,0 +1,210 @@
+<UserControl x:Class="NarrativeWorkbench.App.Wpf.StageNarrativeSummaryView"
+             x:Name="StageSummaryView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:NarrativeWorkbench.App.Wpf">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="../NarrativeGraph/NarrativeGraphTemplates.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <Grid>
+        <Expander x:Name="CompactExpander"
+                  Margin="4,0,4,8"
+                  Header="{Binding ActiveStageSummaryTitle}"
+                  IsExpanded="False">
+            <Expander.Style>
+                <Style TargetType="Expander"
+                       BasedOn="{StaticResource NarrativeGraphStageSummaryExpanderStyle}">
+                    <Setter Property="Visibility" Value="Collapsed" />
+                    <Style.Triggers>
+                        <MultiDataTrigger>
+                            <MultiDataTrigger.Conditions>
+                                <Condition Binding="{Binding DisplayMode, ElementName=StageSummaryView}" Value="Compact" />
+                                <Condition Binding="{Binding HasActiveStageNarrativeSummary}" Value="True" />
+                            </MultiDataTrigger.Conditions>
+                            <Setter Property="Visibility" Value="Visible" />
+                        </MultiDataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Expander.Style>
+            <StackPanel>
+                <TextBlock Margin="4,4,4,0"
+                           Style="{StaticResource Text.Caption}"
+                           Text="{Binding StageNarrativeSummaryStatus}"
+                           TextWrapping="Wrap" />
+                <Grid Height="260" Margin="4,6,4,4">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <StackPanel Margin="0,0,8,0">
+                        <TextBlock Style="{StaticResource Text.SectionHeading}" Text="Enters" />
+                        <ListBox x:Name="CompactEntriesList"
+                                 MaxHeight="205"
+                                 Background="Transparent"
+                                 BorderThickness="0"
+                                 ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                 VirtualizingPanel.IsVirtualizing="True"
+                                 VirtualizingPanel.VirtualizationMode="Recycling"
+                                 ItemsSource="{Binding ActiveStageEntries}"
+                                 ItemTemplate="{StaticResource StageNarrativeItemTemplate}"
+                                 MouseDoubleClick="StageNarrativeItem_MouseDoubleClick" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Margin="0,0,8,0">
+                        <TextBlock Style="{StaticResource Text.SectionHeading}" Text="Active" />
+                        <ListBox x:Name="CompactActiveList"
+                                 MaxHeight="84"
+                                 Background="Transparent"
+                                 BorderThickness="0"
+                                 ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                 VirtualizingPanel.IsVirtualizing="True"
+                                 VirtualizingPanel.VirtualizationMode="Recycling"
+                                 ItemsSource="{Binding ActiveStageContent}"
+                                 ItemTemplate="{StaticResource StageNarrativeItemTemplate}"
+                                 MouseDoubleClick="StageNarrativeItem_MouseDoubleClick" />
+                        <TextBlock Margin="0,6,0,0"
+                                   Style="{StaticResource Text.Caption}"
+                                   Text="Related, stage-independent context" />
+                        <ListBox x:Name="CompactRelatedList"
+                                 MaxHeight="84"
+                                 Background="Transparent"
+                                 BorderThickness="0"
+                                 ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                 VirtualizingPanel.IsVirtualizing="True"
+                                 VirtualizingPanel.VirtualizationMode="Recycling"
+                                 ItemsSource="{Binding ActiveStageRelatedContent}"
+                                 ItemTemplate="{StaticResource StageNarrativeItemTemplate}"
+                                 MouseDoubleClick="StageNarrativeItem_MouseDoubleClick" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Style="{StaticResource Text.SectionHeading}" Text="Leaves / Outcomes" />
+                        <ListBox x:Name="CompactOutcomesList"
+                                 MaxHeight="205"
+                                 Background="Transparent"
+                                 BorderThickness="0"
+                                 ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                 VirtualizingPanel.IsVirtualizing="True"
+                                 VirtualizingPanel.VirtualizationMode="Recycling"
+                                 ItemsSource="{Binding ActiveStageOutcomes}"
+                                 ItemTemplate="{StaticResource StageNarrativeItemTemplate}"
+                                 MouseDoubleClick="StageNarrativeItem_MouseDoubleClick" />
+                    </StackPanel>
+                    <StackPanel Grid.Row="1" Grid.ColumnSpan="3" Margin="0,8,0,0">
+                        <TextBlock Style="{StaticResource Text.Caption}" Text="{Binding ActiveStageSummaryMetrics}" />
+                        <ItemsControl Margin="0,4,0,0" ItemsSource="{Binding ActiveStageDiagnostics}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Margin="0,2,0,0"
+                                               Foreground="{DynamicResource Brush.DiagnosticWarning}"
+                                               Text="{Binding Message}"
+                                               TextWrapping="Wrap" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Grid>
+            </StackPanel>
+        </Expander>
+
+        <Grid x:Name="FullSummaryGrid">
+            <Grid.Style>
+                <Style TargetType="Grid">
+                    <Setter Property="Visibility" Value="Collapsed" />
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding DisplayMode, ElementName=StageSummaryView}" Value="Full">
+                            <Setter Property="Visibility" Value="Visible" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Grid.Style>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <DockPanel Margin="4,0,4,8">
+                <TextBlock Margin="0,0,10,0"
+                           VerticalAlignment="Center"
+                           Style="{StaticResource Text.Caption}"
+                           Text="Quest stage" />
+                <ComboBox x:Name="StageFocusComboBox"
+                          Width="190"
+                          HorizontalAlignment="Left"
+                          DisplayMemberPath="DisplayLabel"
+                          IsEnabled="{Binding HasQuestStageCategory}"
+                          ItemsSource="{Binding QuestStageFocusOptions}"
+                          SelectedItem="{Binding SelectedQuestStageFocus, Mode=TwoWay}"
+                          SelectionChanged="QuestStageFocus_SelectionChanged" />
+            </DockPanel>
+            <StackPanel Grid.Row="1" Margin="4,0,4,8">
+                <TextBlock FontSize="16" FontWeight="SemiBold" Text="{Binding ActiveStageSummaryTitle}" TextWrapping="Wrap" />
+                <TextBlock Margin="0,3,0,0" Style="{StaticResource Text.Caption}" Text="{Binding StageNarrativeSummaryStatus}" TextWrapping="Wrap" />
+                <TextBlock Margin="0,3,0,0" Style="{StaticResource Text.Caption}" Text="{Binding ActiveStageSummaryMetrics}" TextWrapping="Wrap" />
+            </StackPanel>
+            <Grid Grid.Row="2" Margin="4,0,4,8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="6" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="6" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <TextBlock Style="{StaticResource Text.SectionHeading}" Text="Enters This Stage" />
+                <TextBlock Grid.Column="2" Style="{StaticResource Text.SectionHeading}" Text="Active During This Stage" />
+                <TextBlock Grid.Column="4" Style="{StaticResource Text.SectionHeading}" Text="Leaves / Outcomes" />
+                <ListBox x:Name="FullEntriesList" Grid.Row="1" Background="Transparent" BorderThickness="0"
+                         ScrollViewer.VerticalScrollBarVisibility="Auto" VirtualizingPanel.IsVirtualizing="True"
+                         VirtualizingPanel.VirtualizationMode="Recycling" ItemsSource="{Binding ActiveStageEntries}"
+                         ItemTemplate="{StaticResource StageNarrativeItemTemplate}" MouseDoubleClick="StageNarrativeItem_MouseDoubleClick" />
+                <GridSplitter Grid.RowSpan="2" Grid.Column="1" Width="6" HorizontalAlignment="Stretch"
+                              ResizeBehavior="PreviousAndNext" ResizeDirection="Columns" />
+                <Grid Grid.Row="1" Grid.Column="2">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <ListBox x:Name="FullActiveList" Background="Transparent" BorderThickness="0"
+                             ScrollViewer.VerticalScrollBarVisibility="Auto" VirtualizingPanel.IsVirtualizing="True"
+                             VirtualizingPanel.VirtualizationMode="Recycling" ItemsSource="{Binding ActiveStageContent}"
+                             ItemTemplate="{StaticResource StageNarrativeItemTemplate}" MouseDoubleClick="StageNarrativeItem_MouseDoubleClick" />
+                    <TextBlock Grid.Row="1" Margin="0,8,0,5" Style="{StaticResource Text.Caption}" Text="Related, stage-independent context" />
+                    <ListBox x:Name="FullRelatedList" Grid.Row="2" Background="Transparent" BorderThickness="0"
+                             ScrollViewer.VerticalScrollBarVisibility="Auto" VirtualizingPanel.IsVirtualizing="True"
+                             VirtualizingPanel.VirtualizationMode="Recycling" ItemsSource="{Binding ActiveStageRelatedContent}"
+                             ItemTemplate="{StaticResource StageNarrativeItemTemplate}" MouseDoubleClick="StageNarrativeItem_MouseDoubleClick" />
+                </Grid>
+                <GridSplitter Grid.RowSpan="2" Grid.Column="3" Width="6" HorizontalAlignment="Stretch"
+                              ResizeBehavior="PreviousAndNext" ResizeDirection="Columns" />
+                <ListBox x:Name="FullOutcomesList" Grid.Row="1" Grid.Column="4" Background="Transparent" BorderThickness="0"
+                         ScrollViewer.VerticalScrollBarVisibility="Auto" VirtualizingPanel.IsVirtualizing="True"
+                         VirtualizingPanel.VirtualizationMode="Recycling" ItemsSource="{Binding ActiveStageOutcomes}"
+                         ItemTemplate="{StaticResource StageNarrativeItemTemplate}" MouseDoubleClick="StageNarrativeItem_MouseDoubleClick" />
+            </Grid>
+            <Expander Grid.Row="3" Margin="4,0,4,4" Header="Known Limitations">
+                <ItemsControl Margin="4,6,4,4" ItemsSource="{Binding ActiveStageDiagnostics}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Margin="0,2,0,0" Foreground="{DynamicResource Brush.DiagnosticWarning}"
+                                       Text="{Binding Message}" TextWrapping="Wrap" />
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </Expander>
+        </Grid>
+    </Grid>
+</UserControl>

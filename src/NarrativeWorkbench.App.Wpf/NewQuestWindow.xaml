@@ -1,0 +1,141 @@
+<Window x:Class="NarrativeWorkbench.App.Wpf.NewQuestWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="New Quest"
+        Width="480"
+        Height="490"
+        MinWidth="420"
+        MinHeight="460"
+        ResizeMode="CanResizeWithGrip"
+        ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource Brush.ApplicationBackground}"
+        Foreground="{DynamicResource Brush.PrimaryText}">
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <TextBlock Style="{StaticResource Text.PrimaryHeading}"
+                   Text="Create draft-owned quest" />
+
+        <Grid Grid.Row="1" Margin="0,12,0,0">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="110" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <TextBlock VerticalAlignment="Center" Text="Authoring key" />
+            <TextBox x:Name="AuthoringKeyTextBox"
+                     Grid.Column="1"
+                     ToolTip="Project-unique Workbench identifier; this is not a Skyrim EditorID" />
+            <TextBlock Grid.Row="1"
+                       Margin="0,8,0,0"
+                       VerticalAlignment="Center"
+                       Text="Display title" />
+            <TextBox x:Name="DisplayTitleTextBox"
+                     Grid.Row="1"
+                     Grid.Column="1"
+                     Margin="0,8,0,0"
+                     ToolTip="Optional player-facing title" />
+        </Grid>
+
+        <Border Grid.Row="2"
+                Margin="0,14,0,0"
+                Padding="10"
+                Style="{StaticResource Panel.Border}">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="88" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock VerticalAlignment="Center"
+                               Text="Selected actor" />
+                    <TextBox x:Name="SelectedActorTextBox"
+                             Grid.Column="1"
+                             Margin="0,0,8,0"
+                             IsReadOnly="True" />
+                    <Button Grid.Column="2"
+                            MinWidth="104"
+                            Click="SelectActor_Click"
+                            Content="Select Actor..." />
+                </Grid>
+                <CheckBox x:Name="IncludeParticipantCheckBox"
+                          Grid.Row="1"
+                          Margin="0,10,0,0"
+                          Content="Include selected actor as an initial participant"
+                          Checked="ParticipantSelection_Changed"
+                          Unchecked="ParticipantSelection_Changed" />
+                <Grid Grid.Row="2" Margin="22,10,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="88" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock VerticalAlignment="Center" Text="Initial role" />
+                    <ComboBox x:Name="RoleComboBox"
+                              Grid.Column="1"
+                              SelectionChanged="RoleComboBox_SelectionChanged" />
+                </Grid>
+                <CheckBox x:Name="CreateAliasPlanCheckBox"
+                          Grid.Row="3"
+                          Margin="22,10,0,0"
+                          Content="Create compatible alias plan" />
+                <TextBlock x:Name="SelectedActorContextTextBlock"
+                           Grid.Row="4"
+                           Margin="22,10,0,0"
+                           Style="{StaticResource Text.Caption}"
+                           TextWrapping="Wrap" />
+            </Grid>
+        </Border>
+
+        <TextBlock x:Name="ValidationTextBlock"
+                   Grid.Row="3"
+                   Margin="0,10,0,0"
+                   Foreground="{DynamicResource Brush.DiagnosticError}"
+                   TextWrapping="Wrap" />
+
+        <Border x:Name="AuthoringKeyDisclaimer"
+                Grid.Row="4"
+                Margin="0,10,0,0"
+                Padding="10"
+                Background="{DynamicResource Brush.ElevatedBackground}"
+                BorderBrush="{DynamicResource Brush.Border}"
+                BorderThickness="1">
+            <TextBlock Style="{StaticResource Text.Caption}"
+                       TextWrapping="Wrap"
+                       Text="AuthoringKey is Narrative Workbench's unique project identifier. Future Skyrim export planning will propose it as the quest EditorID, but no Skyrim record or EditorID is created here." />
+        </Border>
+
+        <StackPanel x:Name="ActionButtonsPanel"
+                    Grid.Row="5"
+                    Margin="0,12,0,0"
+                    HorizontalAlignment="Right"
+                    Orientation="Horizontal">
+            <Button Width="86"
+                    Margin="0,0,8,0"
+                    IsCancel="True"
+                    Content="Cancel" />
+            <Button Width="110"
+                    Click="Create_Click"
+                    Content="Create Quest"
+                    IsDefault="True" />
+        </StackPanel>
+    </Grid>
+</Window>

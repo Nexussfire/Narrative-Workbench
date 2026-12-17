@@ -1,0 +1,29 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Styles.Resources>
+    <StreamGeometry x:Key="Icon.Search">M8,2 A6,6 0 1 0 8,14 A6,6 0 1 0 8,2 M13,13 L19,19</StreamGeometry>
+    <StreamGeometry x:Key="Icon.Folder">M2,5 L8,5 L10,7 L20,7 L20,18 L2,18 Z</StreamGeometry>
+    <StreamGeometry x:Key="Icon.Load">M3,3 L17,3 L17,9 M10,6 L10,18 M6,14 L10,18 L14,14</StreamGeometry>
+    <StreamGeometry x:Key="Icon.Library">M3,3 L7,3 L7,18 L3,18 Z M9,3 L13,3 L13,18 L9,18 Z M15,3 L18,4 L20,18 L17,18 Z</StreamGeometry>
+    <StreamGeometry x:Key="Icon.Actor">M10,2 A4,4 0 1 0 10,10 A4,4 0 1 0 10,2 M3,19 C3,13 17,13 17,19 Z</StreamGeometry>
+    <StreamGeometry x:Key="Icon.Project">M3,2 L17,2 L17,18 L3,18 Z M6,6 L14,6 M6,10 L14,10 M6,14 L11,14</StreamGeometry>
+    <StreamGeometry x:Key="Icon.Cache">M3,4 C3,1 17,1 17,4 C17,7 3,7 3,4 Z M3,4 L3,10 C3,13 17,13 17,10 L17,4 M3,10 L3,16 C3,19 17,19 17,16 L17,10</StreamGeometry>
+    <StreamGeometry x:Key="Icon.Draft">M4,2 L13,2 L17,6 L17,18 L4,18 Z M13,2 L13,6 L17,6 M7,10 L14,10 M7,14 L12,14</StreamGeometry>
+    <StreamGeometry x:Key="Icon.Output">M10,2 L10,13 M6,9 L10,13 L14,9 M3,16 L3,19 L17,19 L17,16</StreamGeometry>
+    <StreamGeometry x:Key="Icon.Undo">M8,5 L3,9 L8,13 M4,9 L12,9 C16,9 18,12 18,16</StreamGeometry>
+    <StreamGeometry x:Key="Icon.Redo">M12,5 L17,9 L12,13 M16,9 L8,9 C4,9 2,12 2,16</StreamGeometry>
+    <StreamGeometry x:Key="Icon.Center">M2,7 L2,2 L7,2 M13,2 L18,2 L18,7 M18,13 L18,18 L13,18 M7,18 L2,18 L2,13 M7,10 L13,10 M10,7 L10,13</StreamGeometry>
+    <StreamGeometry x:Key="Icon.ResetZoom">M4,5 A7,7 0 1 1 3,13 M4,5 L4,1 M4,5 L8,5 M10,7 L10,13 M8,9 L10,7 L12,9</StreamGeometry>
+    <StreamGeometry x:Key="Icon.Minimap">M2,3 L18,3 L18,17 L2,17 Z M5,6 L10,6 L10,10 L5,10 Z M12,11 L16,11 L16,15 L12,15 Z</StreamGeometry>
+    <StreamGeometry x:Key="Icon.Apply">M3,10 L8,15 L17,5</StreamGeometry>
+    <StreamGeometry x:Key="Icon.Save">M3,2 L16,2 L18,4 L18,18 L2,18 L2,2 Z M6,2 L6,7 L14,7 L14,2 M6,13 L14,13 L14,18 L6,18 Z</StreamGeometry>
+    <StreamGeometry x:Key="Icon.Refresh">M16,7 A7,7 0 1 0 17,13 M16,7 L16,2 M16,7 L11,7</StreamGeometry>
+    <StreamGeometry x:Key="Icon.Highlight">M10,2 L12,7 L18,8 L13,12 L14,18 L10,15 L6,18 L7,12 L2,8 L8,7 Z</StreamGeometry>
+    <StreamGeometry x:Key="Icon.Fit">M3,8 L3,3 L8,3 M12,3 L17,3 L17,8 M17,12 L17,17 L12,17 M8,17 L3,17 L3,12</StreamGeometry>
+    <StreamGeometry x:Key="Icon.Clear">M5,5 L15,15 M15,5 L5,15</StreamGeometry>
+    <StreamGeometry x:Key="Icon.Undock">M4,6 L4,18 L16,18 L16,14 M9,3 L19,3 L19,13 M12,10 L19,3</StreamGeometry>
+    <StreamGeometry x:Key="Icon.Information">M10,1 A9,9 0 1 0 10,19 A9,9 0 1 0 10,1 M10,8 L10,15 M10,5 L10,6</StreamGeometry>
+    <StreamGeometry x:Key="Icon.Warning">M10,1 L19,18 L1,18 Z M10,7 L10,13 M10,15 L10,16</StreamGeometry>
+    <StreamGeometry x:Key="Icon.Error">M10,1 A9,9 0 1 0 10,19 A9,9 0 1 0 10,1 M6,6 L14,14 M14,6 L6,14</StreamGeometry>
+  </Styles.Resources>
+</Styles>

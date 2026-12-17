@@ -1,0 +1,20 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:NarrativeWorkbench.App.Avalonia"
+        x:Class="NarrativeWorkbench.App.Avalonia.DiagnosticsWindow"
+        x:DataType="local:WorkbenchShellViewModel"
+        Width="760"
+        Height="460"
+        MinWidth="440"
+        MinHeight="260"
+        Title="Narrative Workbench Diagnostics">
+  <Grid Margin="10" RowDefinitions="Auto,*">
+    <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,8">
+      <TextBlock Classes="heading" Text="Diagnostics" />
+      <Button Grid.Column="1" Content="Dock" Click="DockClicked" />
+    </Grid>
+    <Border Grid.Row="1" Classes="panel" Padding="4">
+      <local:DiagnosticListView />
+    </Border>
+  </Grid>
+</Window>

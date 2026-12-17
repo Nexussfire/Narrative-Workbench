@@ -1,0 +1,41 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <ApplicationIcon>..\NarrativeWorkbench_IconFinal.ico</ApplicationIcon>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="AvalonEdit" Version="6.3.1.120" />
+    <PackageReference Include="Nodify" Version="7.3.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\NarrativeWorkbench.WpfCommon\WindowBoundsSafety.cs"
+             Link="WindowBoundsSafety.cs" />
+    <Content Include="..\..\docs\papyrus-knowledge\skyrimse-papyrus-knowledge-v3.json.gz"
+             Link="PapyrusKnowledge\skyrimse-papyrus-knowledge-v3.json.gz"
+             CopyToOutputDirectory="PreserveNewest"
+             CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Papyrus.xshd" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\NarrativeWorkbench.Authoring\NarrativeWorkbench.Authoring.csproj" />
+    <ProjectReference Include="..\NarrativeWorkbench.Bethesda.Papyrus\NarrativeWorkbench.Bethesda.Papyrus.csproj" />
+    <ProjectReference Include="..\NarrativeWorkbench.Bethesda.Skyrim\NarrativeWorkbench.Bethesda.Skyrim.csproj" />
+    <ProjectReference Include="..\NarrativeWorkbench.Core\NarrativeWorkbench.Core.csproj" />
+    <ProjectReference Include="..\NarrativeWorkbench.GraphLayout\NarrativeWorkbench.GraphLayout.csproj" />
+    <ProjectReference Include="..\NarrativeWorkbench.PluginSdk\NarrativeWorkbench.PluginSdk.csproj" />
+    <ProjectReference Include="..\NarrativeWorkbench.ReferenceFormat\NarrativeWorkbench.ReferenceFormat.csproj" />
+    <ProjectReference Include="..\NarrativeWorkbench.PluginBench\NarrativeWorkbench.PluginBench.csproj" />
+  </ItemGroup>
+
+</Project>

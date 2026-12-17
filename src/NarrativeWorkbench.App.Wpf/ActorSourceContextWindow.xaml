@@ -1,0 +1,143 @@
+<Window x:Class="NarrativeWorkbench.App.Wpf.ActorSourceContextWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:NarrativeWorkbench.App.Wpf"
+        Title="Participant Source Context"
+        Width="920"
+        Height="620"
+        MinWidth="700"
+        MinHeight="480"
+        ResizeMode="CanResizeWithGrip"
+        ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource Brush.ApplicationBackground}"
+        Foreground="{DynamicResource Brush.PrimaryText}">
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <StackPanel>
+            <TextBlock Style="{StaticResource Text.PrimaryHeading}"
+                       Text="Load participant source context" />
+            <TextBlock x:Name="ActorIdentityTextBlock"
+                       Margin="0,4,0,0"
+                       Style="{StaticResource Text.Caption}"
+                       TextWrapping="Wrap" />
+        </StackPanel>
+
+        <Border x:Name="ConsentPanel"
+                Grid.Row="1"
+                Margin="0,12,0,0"
+                Padding="12"
+                Background="{DynamicResource Brush.ElevatedBackground}"
+                BorderBrush="{DynamicResource Brush.Border}"
+                BorderThickness="1">
+            <StackPanel>
+                <TextBlock FontWeight="SemiBold"
+                           Text="Source plugin access required" />
+                <TextBlock Margin="0,6,0,0"
+                           TextWrapping="Wrap"
+                           Text="Loading this NPC into the current quest context requires reading quest and dialogue information from the NPC's source plugin. This may take some time for a large master file." />
+                <TextBlock Margin="0,6,0,0"
+                           Style="{StaticResource Text.Caption}"
+                           TextWrapping="Wrap"
+                           Text="Load one participant at a time. Batch loading large masters is intentionally disabled. The source plugin remains read-only, and its records are not copied into the authored quest." />
+            </StackPanel>
+        </Border>
+
+        <Grid Grid.Row="2" Margin="0,12,0,10">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel>
+                <TextBlock x:Name="StatusTextBlock" Text="Ready to load" />
+                <ProgressBar x:Name="LoadProgressBar"
+                             Height="8"
+                             Margin="0,6,12,0"
+                             Minimum="0"
+                             Maximum="1" />
+            </StackPanel>
+            <TextBlock x:Name="CountTextBlock"
+                       Grid.Column="1"
+                       VerticalAlignment="Center"
+                       Style="{StaticResource Text.Caption}" />
+        </Grid>
+
+        <Grid x:Name="ResultsPanel" Grid.Row="3" Visibility="Collapsed">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="260" />
+                <ColumnDefinition Width="5" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*" />
+                <RowDefinition Height="120" />
+            </Grid.RowDefinitions>
+
+            <GroupBox Header="Proven source quests">
+                <ListBox x:Name="QuestListBox"
+                         SelectionChanged="QuestListBox_SelectionChanged"
+                         DisplayMemberPath="DisplayLabel" />
+            </GroupBox>
+            <GridSplitter Grid.Column="1"
+                          Width="5"
+                          HorizontalAlignment="Stretch" />
+            <GroupBox Grid.Column="2" Header="Read-only dialogue projection">
+                <TreeView x:Name="DialogueTreeView"
+                          ItemsSource="{Binding DialogueRoots}">
+                    <TreeView.Resources>
+                        <HierarchicalDataTemplate DataType="{x:Type local:ActorSourceDialogueTreeItem}"
+                                                  ItemsSource="{Binding Children}">
+                            <StackPanel ToolTip="{Binding SourceDisplay}">
+                                <TextBlock Text="{Binding Header}" />
+                                <TextBlock Style="{StaticResource Text.Caption}"
+                                           Text="{Binding Identifier}" />
+                            </StackPanel>
+                        </HierarchicalDataTemplate>
+                    </TreeView.Resources>
+                </TreeView>
+            </GroupBox>
+
+            <GroupBox Grid.Row="1"
+                      Grid.ColumnSpan="3"
+                      Margin="0,8,0,0"
+                      Header="Diagnostics and scope">
+                <ListBox x:Name="DiagnosticsListBox"
+                         DisplayMemberPath="Display" />
+            </GroupBox>
+        </Grid>
+
+        <StackPanel Grid.Row="4"
+                    Margin="0,12,0,0"
+                    HorizontalAlignment="Right"
+                    Orientation="Horizontal">
+            <Button x:Name="LoadButton"
+                    MinWidth="150"
+                    Margin="0,0,8,0"
+                    Click="Load_Click"
+                    Content="Load Source Context" />
+            <Button x:Name="CancelLoadButton"
+                    MinWidth="86"
+                    Margin="0,0,8,0"
+                    Click="CancelLoad_Click"
+                    Content="Cancel Load"
+                    IsEnabled="False" />
+            <Button MinWidth="86"
+                    Margin="0,0,8,0"
+                    IsCancel="True"
+                    Content="Cancel" />
+            <Button x:Name="UseParticipantButton"
+                    MinWidth="120"
+                    Click="UseParticipant_Click"
+                    Content="Use Participant"
+                    IsDefault="True"
+                    IsEnabled="False" />
+        </StackPanel>
+    </Grid>
+</Window>

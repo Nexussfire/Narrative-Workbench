@@ -1,0 +1,184 @@
+<Window x:Class="NarrativeWorkbench.App.Wpf.ScriptSourceWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Papyrus Source"
+        Width="920"
+        Height="720"
+        MinWidth="640"
+        MinHeight="420"
+        Background="{DynamicResource Brush.ApplicationBackground}"
+        Foreground="{DynamicResource Brush.PrimaryText}">
+    <Grid Margin="12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <StackPanel>
+            <TextBlock FontSize="18"
+                       FontWeight="SemiBold"
+                       Text="{Binding ScriptName}" />
+            <TextBlock Margin="0,3,0,0"
+                       Style="{StaticResource Text.Caption}"
+                       Text="{Binding SourcePath}"
+                       TextWrapping="Wrap" />
+        </StackPanel>
+
+        <Border Grid.Row="1"
+                Margin="0,10,0,10"
+                Padding="10,8"
+                Background="{DynamicResource Brush.ElevatedBackground}"
+                BorderBrush="{DynamicResource Brush.DiagnosticWarning}"
+                BorderThickness="1">
+            <TextBlock TextWrapping="Wrap"
+                       Text="Papyrus changes can alter quest state and save-game behavior. Edit only when required. Changes are stored in the Workbench draft; the source plugin and source script remain unchanged." />
+        </Border>
+
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="2*" MinWidth="360" />
+                <ColumnDefinition Width="5" />
+                <ColumnDefinition Width="*" MinWidth="250" />
+            </Grid.ColumnDefinitions>
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Border MinWidth="48"
+                        Padding="0"
+                        Background="{DynamicResource Brush.PanelBackground}"
+                        BorderBrush="{DynamicResource Brush.Border}"
+                        BorderThickness="1,1,0,1"
+                        ClipToBounds="True">
+                    <ScrollViewer x:Name="LineNumberScrollViewer"
+                                  HorizontalScrollBarVisibility="Disabled"
+                                  IsHitTestVisible="False"
+                                  VerticalScrollBarVisibility="Hidden">
+                        <TextBlock Padding="6,4,9,4"
+                                   FontFamily="Consolas"
+                                   FontSize="13"
+                                   Foreground="{DynamicResource Brush.SecondaryText}"
+                                   Text="{Binding LineNumberText}"
+                                   TextAlignment="Right"
+                                   TextBlock.LineHeight="18" />
+                    </ScrollViewer>
+                </Border>
+                <TextBox x:Name="SourceTextBox"
+                         Grid.Column="1"
+                         AcceptsReturn="True"
+                         AcceptsTab="True"
+                         Padding="6,4"
+                         FontFamily="Consolas"
+                         FontSize="13"
+                         HorizontalScrollBarVisibility="Auto"
+                         IsReadOnly="{Binding IsReadOnly}"
+                         ScrollViewer.ScrollChanged="SourceTextBox_ScrollChanged"
+                         Text="{Binding SourceText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                         TextBlock.LineHeight="18"
+                         VerticalScrollBarVisibility="Auto"
+                         TextWrapping="NoWrap" />
+            </Grid>
+            <GridSplitter Grid.Column="1"
+                          HorizontalAlignment="Stretch"
+                          ResizeDirection="Columns"
+                          ResizeBehavior="PreviousAndNext" />
+            <Border Grid.Column="2"
+                    Padding="10"
+                    Background="{DynamicResource Brush.InspectorBackground}"
+                    BorderBrush="{DynamicResource Brush.Border}"
+                    BorderThickness="1">
+                <ScrollViewer x:Name="AnalysisScrollViewer"
+                              PreviewMouseWheel="AnalysisScrollViewer_PreviewMouseWheel"
+                              VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource Text.SectionHeading}"
+                                   Text="Source Analysis" />
+                        <TextBlock Margin="0,4,0,0"
+                                   Style="{StaticResource Text.Caption}"
+                                   Text="{Binding AnalysisStatus}"
+                                   TextWrapping="Wrap" />
+                        <ProgressBar Height="4"
+                                     Margin="0,8,0,0"
+                                     IsIndeterminate="True"
+                                     Visibility="{Binding IsAnalysisLoading, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                        <TextBlock Margin="0,8,0,0"
+                                   Text="{Binding Analysis.DeclaredScriptName, StringFormat=Script: {0}, TargetNullValue=Script: unavailable}"
+                                   TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding Analysis.BaseScriptName, StringFormat=Extends: {0}, TargetNullValue=Extends: unavailable}"
+                                   TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding Analysis.SourceKind}"
+                                   Style="{StaticResource Text.Caption}" />
+
+                        <Expander Margin="0,8,0,0" Header="Declarations" IsExpanded="True">
+                            <ListBox x:Name="DeclarationList"
+                                     ItemsSource="{Binding Analysis.Declarations}"
+                                     ScrollViewer.VerticalScrollBarVisibility="Disabled"
+                                     SelectionChanged="DeclarationList_SelectionChanged">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Margin="2"
+                                                   Text="{Binding Name, StringFormat={}{0}}"
+                                                   ToolTip="{Binding Kind}"
+                                                   TextWrapping="Wrap" />
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </Expander>
+                        <Expander Margin="0,6,0,0" Header="Calls" IsExpanded="True">
+                            <ListBox x:Name="CallList"
+                                     ItemsSource="{Binding Analysis.Calls}"
+                                     ScrollViewer.VerticalScrollBarVisibility="Disabled"
+                                     SelectionChanged="CallList_SelectionChanged">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Margin="2">
+                                            <TextBlock Text="{Binding DisplayExpression}" TextWrapping="Wrap" />
+                                            <TextBlock Style="{StaticResource Text.Caption}"
+                                                       Text="{Binding ResolutionState}" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </Expander>
+                        <Expander Margin="0,6,0,0" Header="Diagnostics">
+                            <ItemsControl ItemsSource="{Binding Analysis.Diagnostics}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Margin="0,2"
+                                                   Text="{Binding}"
+                                                   TextWrapping="Wrap" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </Expander>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+        </Grid>
+
+        <Grid Grid.Row="3"
+              Margin="0,10,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBlock VerticalAlignment="Center"
+                       Style="{StaticResource Text.Caption}"
+                       Text="{Binding StatusText}" />
+            <Button Grid.Column="1"
+                    MinWidth="112"
+                    Margin="0,0,8,0"
+                    Click="SaveDraft_Click"
+                    IsEnabled="{Binding CanSave}"
+                    Content="Save to Draft" />
+            <Button Grid.Column="2"
+                    MinWidth="84"
+                    Click="Close_Click"
+                    Content="Close" />
+        </Grid>
+    </Grid>
+</Window>

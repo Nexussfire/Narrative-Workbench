@@ -1,0 +1,22 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Mutagen.Bethesda.Skyrim" Version="0.54.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\NarrativeWorkbench.Bethesda.Papyrus\NarrativeWorkbench.Bethesda.Papyrus.csproj" />
+    <ProjectReference Include="..\NarrativeWorkbench.Authoring\NarrativeWorkbench.Authoring.csproj" />
+    <ProjectReference Include="..\NarrativeWorkbench.Core\NarrativeWorkbench.Core.csproj" />
+    <ProjectReference Include="..\NarrativeWorkbench.PluginSdk\NarrativeWorkbench.PluginSdk.csproj" />
+    <ProjectReference Include="..\NarrativeWorkbench.ReferenceFormat\NarrativeWorkbench.ReferenceFormat.csproj" />
+    <ProjectReference Include="..\NarrativeWorkbench.PluginBench\NarrativeWorkbench.PluginBench.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,1044 @@
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="clr-namespace:NarrativeWorkbench.App.Wpf"
+    xmlns:nodify="clr-namespace:Nodify;assembly=Nodify">
+    <Style x:Key="NarrativeGraphSemanticPinStyle"
+           TargetType="{x:Type local:NarrativeGraphPinConnector}"
+           BasedOn="{StaticResource {x:Type nodify:Connector}}">
+        <Setter Property="Opacity" Value="0.72" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding IsConnected}" Value="True">
+                <Setter Property="Opacity" Value="1" />
+                <Setter Property="BorderThickness" Value="2" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding HasMultipleConnections}" Value="True">
+                <Setter Property="BorderThickness" Value="3" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding IsCompatibleTarget}" Value="True">
+                <Setter Property="Opacity" Value="1" />
+                <Setter Property="BorderThickness" Value="3" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding IsIncompatibleTarget}" Value="True">
+                <Setter Property="Opacity" Value="0.25" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <DataTemplate x:Key="NarrativeGraphPendingConnectionTemplate">
+        <nodify:PendingConnection IsVisible="{Binding IsVisible}"
+                                  AllowOnlyConnectors="True"
+                                  EnablePreview="True"
+                                  EnableSnapping="False"
+                                  Stroke="{Binding ConnectionBrush}"
+                                  StrokeDashArray="{Binding StrokeDashArray}"
+                                  StrokeThickness="2.5"
+                                  ToolTip="{Binding RelationshipLabel}"
+                                  Source="{Binding Source, Mode=OneWayToSource}"
+                                  Target="{Binding Target, Mode=OneWayToSource}"
+                                  PreviewTarget="{Binding HoverTarget, Mode=OneWayToSource}"
+                                  TargetAnchor="{Binding TargetLocation, Mode=OneWayToSource}"
+                                  StartedCommand="{Binding DataContext.StartConnectionCommand, RelativeSource={RelativeSource AncestorType={x:Type nodify:NodifyEditor}}}"
+                                  CompletedCommand="{Binding DataContext.CompleteConnectionCommand, RelativeSource={RelativeSource AncestorType={x:Type nodify:NodifyEditor}}}" />
+    </DataTemplate>
+
+    <Style x:Key="NarrativeGraphEditorStyle" TargetType="{x:Type nodify:NodifyEditor}"
+           BasedOn="{StaticResource {x:Type nodify:NodifyEditor}}">
+        <Setter Property="Background"
+                Value="Transparent" />
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding IsEditMode}"
+                         Value="True">
+                <Setter Property="Background"
+                        Value="Transparent" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <DataTemplate x:Key="NarrativeGraphDetailedConnectionTemplate">
+         <local:NarrativeGraphConnection Source="{Binding SourceEndpoint.DisplayAnchor}"
+                               Target="{Binding TargetEndpoint.DisplayAnchor}"
+                               IsHitTestVisible="False"
+                               Opacity="{Binding PresentationOpacity}"
+                               Stroke="{Binding ConnectionBrush}"
+                               StrokeDashArray="{Binding StrokeDashArray}"
+                               StrokeThickness="{Binding StrokeThickness}"
+                               OutlineBrush="{DynamicResource Brush.ApplicationBackground}"
+                               OutlineThickness="4"
+                               ArrowEnds="End"
+                               ArrowSize="10,8"
+                               DirectionalArrowsCount="1"
+                               Spacing="18"
+                               SourceOffsetMode="None"
+                               TargetOffsetMode="None"
+                               ToolTip="{Binding InspectorLabel}"
+                                IsEnhanced="{Binding DataContext.UseEnhancedConnectionRendering, RelativeSource={RelativeSource AncestorType={x:Type nodify:NodifyEditor}}}">
+            <local:NarrativeGraphConnection.Style>
+                <Style TargetType="{x:Type local:NarrativeGraphConnection}"
+                       BasedOn="{StaticResource {x:Type nodify:LineConnection}}">
+                    <Setter Property="Visibility" Value="Visible" />
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding HasValidEndpoints}"
+                                     Value="False">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                        </DataTrigger>
+                        <MultiDataTrigger>
+                            <MultiDataTrigger.Conditions>
+                                <Condition Binding="{Binding DataContext.UsesSemanticZoomOverview, RelativeSource={RelativeSource AncestorType={x:Type nodify:NodifyEditor}}}"
+                                           Value="True" />
+                                <Condition Binding="{Binding ConnectionKind}"
+                                           Value="Gate" />
+                            </MultiDataTrigger.Conditions>
+                            <Setter Property="Visibility" Value="Collapsed" />
+                        </MultiDataTrigger>
+                        <MultiDataTrigger>
+                            <MultiDataTrigger.Conditions>
+                                <Condition Binding="{Binding DataContext.UsesSemanticZoomOverview, RelativeSource={RelativeSource AncestorType={x:Type nodify:NodifyEditor}}}"
+                                           Value="True" />
+                                <Condition Binding="{Binding ConnectionKind}"
+                                           Value="ReturnOrLink" />
+                            </MultiDataTrigger.Conditions>
+                            <Setter Property="Visibility" Value="Collapsed" />
+                        </MultiDataTrigger>
+                        <MultiDataTrigger>
+                            <MultiDataTrigger.Conditions>
+                                <Condition Binding="{Binding DataContext.UsesSemanticZoomOverview, RelativeSource={RelativeSource AncestorType={x:Type nodify:NodifyEditor}}}"
+                                           Value="True" />
+                                <Condition Binding="{Binding ConnectionKind}"
+                                           Value="Scene" />
+                            </MultiDataTrigger.Conditions>
+                            <Setter Property="Visibility" Value="Collapsed" />
+                        </MultiDataTrigger>
+                        <MultiDataTrigger>
+                            <MultiDataTrigger.Conditions>
+                                <Condition Binding="{Binding DataContext.UsesSemanticZoomOverview, RelativeSource={RelativeSource AncestorType={x:Type nodify:NodifyEditor}}}"
+                                           Value="True" />
+                                <Condition Binding="{Binding ConnectionKind}"
+                                           Value="Unresolved" />
+                            </MultiDataTrigger.Conditions>
+                            <Setter Property="Visibility" Value="Collapsed" />
+                        </MultiDataTrigger>
+                        <MultiDataTrigger>
+                            <MultiDataTrigger.Conditions>
+                                <Condition Binding="{Binding DataContext.UsesExtremeSemanticZoomOverview, RelativeSource={RelativeSource AncestorType={x:Type nodify:NodifyEditor}}}"
+                                           Value="True" />
+                                <Condition Binding="{Binding IsSelectedNeighborConnection}"
+                                           Value="False" />
+                            </MultiDataTrigger.Conditions>
+                            <Setter Property="Visibility" Value="Collapsed" />
+                        </MultiDataTrigger>
+                        <MultiDataTrigger>
+                            <MultiDataTrigger.Conditions>
+                                <Condition Binding="{Binding DataContext.UsesSemanticZoomOverview, RelativeSource={RelativeSource AncestorType={x:Type nodify:NodifyEditor}}}"
+                                           Value="True" />
+                                <Condition Binding="{Binding IsSelectedNeighborConnection}"
+                                           Value="True" />
+                            </MultiDataTrigger.Conditions>
+                            <Setter Property="Visibility" Value="Visible" />
+                        </MultiDataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </local:NarrativeGraphConnection.Style>
+        </local:NarrativeGraphConnection>
+    </DataTemplate>
+
+    <DataTemplate x:Key="NarrativeGraphNodeTemplate">
+        <ContentControl Content="{Binding}">
+            <ContentControl.Style>
+                <Style TargetType="{x:Type ContentControl}">
+                    <Setter Property="ContentTemplate">
+                        <Setter.Value>
+                            <DataTemplate>
+        <Border Background="Transparent">
+        <Grid>
+        <Border MinWidth="190"
+                MaxWidth="390"
+                Opacity="{Binding PresentationOpacity}">
+            <Border.ToolTip>
+                <ToolTip MaxWidth="440"
+                         Padding="0"
+                         Background="{DynamicResource Brush.ElevatedBackground}"
+                         BorderBrush="{DynamicResource Brush.Border}"
+                         BorderThickness="1">
+                    <StackPanel MaxWidth="416"
+                                Margin="10,7">
+                        <TextBlock Foreground="{DynamicResource Brush.PrimaryText}"
+                                   Text="{Binding NodeBodyText}"
+                                   TextWrapping="Wrap" />
+                        <TextBlock Margin="0,5,0,0"
+                                   Foreground="{DynamicResource Brush.SecondaryText}"
+                                   Text="{Binding PathSummary}"
+                                   TextWrapping="Wrap" />
+                        <TextBlock Margin="0,5,0,0"
+                                   Foreground="{DynamicResource Brush.SecondaryText}"
+                                   Text="{Binding NodeSpeakerEvidence}"
+                                   TextWrapping="Wrap" />
+                        <TextBlock Margin="0,5,0,0"
+                                   Foreground="{DynamicResource Brush.SecondaryText}"
+                                   Text="{Binding RegionSummary}"
+                                   TextWrapping="Wrap" />
+                        <TextBlock Margin="0,5,0,0"
+                                   Foreground="{DynamicResource Brush.SecondaryText}"
+                                   Text="{Binding ConversationEvidence}"
+                                   TextWrapping="Wrap" />
+                    </StackPanel>
+                </ToolTip>
+            </Border.ToolTip>
+            <Border.Style>
+                <Style TargetType="{x:Type Border}">
+                    <Setter Property="Background"
+                            Value="{DynamicResource Brush.ElevatedBackground}" />
+                    <Setter Property="BorderBrush"
+                            Value="{Binding CategoryBrush}" />
+                    <Setter Property="BorderThickness"
+                            Value="2" />
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsEntry}"
+                                     Value="True">
+                            <Setter Property="BorderBrush"
+                                    Value="{DynamicResource Brush.Category.Dialogue}" />
+                            <Setter Property="BorderThickness"
+                                    Value="3" />
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding IsTerminal}"
+                                     Value="True">
+                            <Setter Property="BorderBrush"
+                                    Value="{DynamicResource Brush.SecondaryText}" />
+                            <Setter Property="BorderThickness"
+                                    Value="3" />
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding SourceState}"
+                                     Value="Unresolved">
+                            <Setter Property="BorderBrush"
+                                    Value="{DynamicResource Brush.Unresolved}" />
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding HasDiagnostics}"
+                                     Value="True">
+                            <Setter Property="BorderBrush"
+                                    Value="{DynamicResource Brush.DiagnosticWarning}" />
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding IsDraftModified}"
+                                     Value="True">
+                            <Setter Property="BorderBrush"
+                                    Value="{DynamicResource Brush.Selection}" />
+                            <Setter Property="BorderThickness"
+                                    Value="3" />
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding IsSearchMatch}"
+                                     Value="True">
+                            <Setter Property="Background"
+                                    Value="{DynamicResource Brush.PanelBackground}" />
+                            <Setter Property="BorderBrush"
+                                    Value="{DynamicResource Brush.Selection}" />
+                            <Setter Property="BorderThickness"
+                                    Value="3" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Border.Style>
+                <Grid>
+                    <Grid Margin="10,7"
+                          IsHitTestVisible="False">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <ItemsControl VerticalAlignment="Center"
+                                      ItemsSource="{Binding InputPins}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <local:NarrativeGraphPassivePinAnchor Width="1"
+                                                                          Height="1"
+                                                                          Margin="0,3" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <ItemsControl Grid.Column="2"
+                                      HorizontalAlignment="Right"
+                                      VerticalAlignment="Center"
+                                      ItemsSource="{Binding OutputPins}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <local:NarrativeGraphPassivePinAnchor Width="1"
+                                                                          Height="1"
+                                                                          Margin="0,3" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </Grid>
+                    <Border Width="350"
+                            Margin="10,7"
+                            Padding="10"
+                            Background="{DynamicResource Brush.ElevatedBackground}"
+                            BorderBrush="{Binding CategoryBrush}"
+                            BorderThickness="2">
+                        <Border.Style>
+                            <Style TargetType="{x:Type Border}">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsDialogueMenu}" Value="True">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                        <StackPanel>
+                            <Grid Margin="0,0,0,6">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock FontWeight="SemiBold" Text="{Binding DynamicTitle}" TextWrapping="Wrap" />
+                                    <TextBlock Style="{StaticResource Text.Caption}" Text="{Binding MenuChoiceCount, StringFormat={}{0} choices}" />
+                                </StackPanel>
+                                <ItemsControl Grid.Column="1" ItemsSource="{Binding InputPins}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <StackPanel Margin="7,0,0,0" Orientation="Horizontal">
+                                                <TextBlock Margin="0,0,4,0"
+                                                           VerticalAlignment="Center"
+                                                           FontSize="10"
+                                                           Foreground="{Binding CompatibilityBrush}"
+                                                           Text="{Binding Label}" />
+                                                <local:NarrativeGraphPinConnector Width="12" Height="12"
+                                                                  Style="{StaticResource NarrativeGraphSemanticPinStyle}"
+                                                                  IsConnected="{Binding IsConnected}"
+                                                                  IsHitTestVisible="{Binding IsInteractionEnabled}"
+                                                                  BorderBrush="{Binding CompatibilityBrush}"
+                                                                  ToolTip="{Binding Guidance}" />
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </Grid>
+                            <Expander Header="Choices"
+                                      Visibility="{Binding AreChoiceRowsVisible, Converter={StaticResource BooleanToVisibilityConverter}}"
+                                      IsExpanded="{Binding IsChoiceStackExpanded, Mode=TwoWay}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                            <ListBox ItemsSource="{Binding MenuChoices}"
+                                     Background="Transparent"
+                                     BorderThickness="0"
+                                     ScrollViewer.CanContentScroll="True"
+                                     ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                     ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                     VirtualizingPanel.IsVirtualizing="True"
+                                     VirtualizingPanel.VirtualizationMode="Recycling">
+                                <ListBox.Style>
+                                    <Style TargetType="{x:Type ListBox}">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding UsesVirtualChoiceStack}" Value="True">
+                                                <Setter Property="Height" Value="{Binding ChoiceStackViewportHeight}" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </ListBox.Style>
+                                <ListBox.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <VirtualizingStackPanel />
+                                    </ItemsPanelTemplate>
+                                </ListBox.ItemsPanel>
+                                <ListBox.ItemContainerStyle>
+                                    <Style TargetType="{x:Type ListBoxItem}">
+                                        <Setter Property="Padding" Value="0" />
+                                        <Setter Property="Margin" Value="0" />
+                                        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                    </Style>
+                                </ListBox.ItemContainerStyle>
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <Button Padding="5" Margin="0,0,0,3"
+                                                HorizontalContentAlignment="Stretch"
+                                                IsEnabled="{Binding IsEnabled}"
+                                                Opacity="{Binding Opacity}"
+                                                Visibility="{Binding IsVisible, Converter={StaticResource BooleanToVisibilityConverter}}"
+                                                ToolTip="{Binding DisplayText}">
+                                            <Button.Style>
+                                                <Style TargetType="{x:Type Button}"
+                                                       BasedOn="{StaticResource {x:Type Button}}">
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding DataContext.UsesVirtualChoiceStack, RelativeSource={RelativeSource AncestorType={x:Type ListBox}}}"
+                                                                     Value="True">
+                                                            <Setter Property="Height" Value="63" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Button.Style>
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="24" />
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="62" />
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock FontWeight="Bold" Foreground="{DynamicResource Brush.Selection}" Text="{Binding NumberLabel}" />
+                                                <StackPanel Grid.Column="1" MinWidth="0" Margin="0,0,6,0">
+                                                    <TextBlock Text="{Binding DisplayText}"
+                                                               TextWrapping="Wrap"
+                                                               TextTrimming="CharacterEllipsis"
+                                                               MaxHeight="34" />
+                                                    <TextBlock FontSize="10" Foreground="{DynamicResource Brush.SecondaryText}" Text="{Binding ReofferLabel}" />
+                                                    <TextBlock FontSize="10"
+                                                               Foreground="{DynamicResource Brush.SecondaryText}"
+                                                               Text="{Binding OrderEvidenceLabel}" />
+                                                    <TextBlock FontSize="10"
+                                                               Foreground="{DynamicResource Brush.Category.Condition}"
+                                                               Text="{Binding AvailabilityLabel}"
+                                                               ToolTip="{Binding AvailabilityMessage}" />
+                                                </StackPanel>
+                                                <Grid Grid.Column="2"
+                                                      Width="62"
+                                                      HorizontalAlignment="Right"
+                                                      VerticalAlignment="Center">
+                                                <StackPanel HorizontalAlignment="Right"
+                                                            Orientation="Horizontal">
+                                                <TextBlock Margin="0,0,4,0"
+                                                           FontSize="10"
+                                                           Foreground="{DynamicResource Brush.Category.Dialogue}"
+                                                           Text="Path" />
+                                                <Ellipse Width="10" Height="10"
+                                                         HorizontalAlignment="Right"
+                                                         Fill="{DynamicResource Brush.Category.Dialogue}"
+                                                         IsHitTestVisible="False"
+                                                         ToolTip="Choice path">
+                                                    <Ellipse.Style>
+                                                        <Style TargetType="{x:Type Ellipse}">
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding Node.HasEmbeddedOutputPins}" Value="True">
+                                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </Ellipse.Style>
+                                                </Ellipse>
+                                                <ItemsControl HorizontalAlignment="Right"
+                                                              ItemsSource="{Binding Node.EmbeddedOutputPins}">
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate>
+                                                            <local:NarrativeGraphMenuChoicePinConnector Width="12" Height="12"
+                                                                                  Style="{StaticResource NarrativeGraphSemanticPinStyle}"
+                                                                                  IsConnected="{Binding IsConnected}"
+                                                                                  IsHitTestVisible="{Binding IsInteractionEnabled}"
+                                                                                  HorizontalAlignment="Right"
+                                                                                  BorderBrush="{Binding CompatibilityBrush}"
+                                                                                  MenuChoice="{Binding DataContext, RelativeSource={RelativeSource AncestorType={x:Type Button}}}"
+                                                                                  ToolTip="{Binding Guidance}" />
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                                </StackPanel>
+                                                </Grid>
+                                            </Grid>
+                                        </Button>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                            <ItemsControl Grid.Column="1"
+                                          Width="34"
+                                          Margin="4,0,0,0"
+                                          VerticalAlignment="Top"
+                                          ItemsSource="{Binding ChoiceRouteBuckets}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Height="66"
+                                                Padding="2"
+                                                BorderBrush="{DynamicResource Brush.Category.Dialogue}"
+                                                BorderThickness="1,0,0,0"
+                                                ToolTip="{Binding ToolTip}">
+                                            <TextBlock VerticalAlignment="Center"
+                                                       HorizontalAlignment="Center"
+                                                       FontSize="9"
+                                                       Foreground="{DynamicResource Brush.Category.Dialogue}"
+                                                       Text="{Binding RangeLabel}" />
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            </Grid>
+                            </Expander>
+                        </StackPanel>
+                    </Border>
+                    <Border Width="210"
+                            Height="{Binding MinimapHeight}"
+                            Margin="10,7"
+                            Background="{DynamicResource Brush.ElevatedBackground}"
+                            BorderBrush="{Binding CategoryBrush}"
+                            BorderThickness="8"
+                            IsHitTestVisible="False">
+                        <Border.Style>
+                            <Style TargetType="{x:Type Border}">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding DataContext.UsesSemanticZoomOverview, RelativeSource={RelativeSource AncestorType={x:Type nodify:NodifyEditor}}}"
+                                                 Value="True">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                    </Border>
+                    <Grid Width="{Binding NodePresentationWidth}"
+                          Margin="10,7">
+                        <Grid.Style>
+                            <Style TargetType="{x:Type Grid}">
+                                <Setter Property="Visibility" Value="Visible" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsDialogueMenu}" Value="True">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding DataContext.UsesSemanticZoomOverview, RelativeSource={RelativeSource AncestorType={x:Type nodify:NodifyEditor}}}"
+                                                 Value="True">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Grid.Style>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Path Width="17"
+                              Height="17"
+                              Margin="0,0,7,0"
+                              Data="{Binding IconGeometry}"
+                              Fill="{Binding CategoryBrush}"
+                              Stretch="Uniform" />
+                        <TextBlock Grid.Column="1"
+                                   FontWeight="SemiBold"
+                                   Text="{Binding NodeHeaderTitle}" />
+                        <StackPanel Grid.Column="2"
+                                    Margin="8,0,0,0">
+                            <TextBlock HorizontalAlignment="Right"
+                                       FontWeight="Bold"
+                                       Foreground="{Binding CategoryBrush}"
+                                       Text="{Binding EndpointMarker}" />
+                            <TextBlock HorizontalAlignment="Right"
+                                       FontSize="10"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource Brush.SecondaryText}"
+                                       Text="{Binding AuthoringMarker}" />
+                        </StackPanel>
+                    </Grid>
+                    <TextBlock Grid.Row="1"
+                               Margin="0,4,0,0"
+                               FontSize="10"
+                               Foreground="{Binding SpeakerBrush}"
+                               Text="{Binding NodeSecondaryLabel}"
+                               TextWrapping="Wrap">
+                        <TextBlock.Style>
+                            <Style TargetType="{x:Type TextBlock}">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Style.Triggers>
+                                    <Trigger Property="Text" Value="">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                    </Trigger>
+                                    <DataTrigger Binding="{Binding IsNpcResponse}" Value="True">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                    <TextBlock Grid.Row="2"
+                               Margin="0,6,0,4"
+                               MaxWidth="310"
+                               Text="{Binding NodeBodyText}"
+                               TextWrapping="Wrap">
+                        <TextBlock.Style>
+                            <Style TargetType="{x:Type TextBlock}">
+                                <Setter Property="Visibility" Value="Visible" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding HasResponseLineRows}" Value="True">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding IsEntry}" Value="True">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                    <ItemsControl Grid.Row="2"
+                                  Margin="0,6,0,4"
+                                  ItemsSource="{Binding ResponseLines}"
+                                  Visibility="{Binding HasResponseLineRows, Converter={StaticResource BooleanToVisibilityConverter}}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Margin="0,0,0,4"
+                                        Padding="5,4"
+                                        Background="{DynamicResource Brush.PanelBackground}"
+                                        BorderBrush="{DynamicResource Brush.Border}"
+                                        BorderThickness="1">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Margin="0,0,7,0"
+                                                   VerticalAlignment="Top"
+                                                   FontSize="10"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource Brush.Category.Dialogue}"
+                                                   Text="{Binding IndexLabel}" />
+                                        <TextBlock Grid.Column="1"
+                                                   Text="{Binding Text}"
+                                                   TextWrapping="Wrap" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <Grid Grid.Row="3"
+                          Margin="0,3,0,4"
+                          Visibility="{Binding IsEntry, Converter={StaticResource BooleanToVisibilityConverter}}">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <TextBlock FontWeight="SemiBold"
+                                   Foreground="{DynamicResource Brush.PrimaryText}"
+                                   Text="{Binding DialogueEntrySourceLabel}"
+                                   TextWrapping="Wrap" />
+                        <Grid Grid.Row="1" Margin="0,4,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock FontSize="10"
+                                       Foreground="{DynamicResource Brush.SecondaryText}"
+                                       Text="{Binding DialogueEntryTypeLabel}" />
+                            <TextBlock Grid.Column="1"
+                                       FontSize="10"
+                                       Foreground="{DynamicResource Brush.SecondaryText}"
+                                       Text="{Binding DialogueEntryPriorityLabel}" />
+                        </Grid>
+                        <Grid Grid.Row="2" Margin="0,2,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock FontSize="10"
+                                       Foreground="{DynamicResource Brush.SecondaryText}"
+                                       Text="{Binding DialogueEntrySubtypeLabel}" />
+                            <TextBlock Grid.Column="1"
+                                       FontSize="10"
+                                       Foreground="{DynamicResource Brush.SecondaryText}"
+                                       Text="{Binding DialogueEntryFlagsLabel}"
+                                       TextWrapping="Wrap" />
+                        </Grid>
+                    </Grid>
+                    <TextBlock Grid.Row="4"
+                               Margin="0,2,0,4"
+                               FontSize="10"
+                               Foreground="{DynamicResource Brush.Unresolved}"
+                               Text="{Binding ContinuationStatusLabel}">
+                        <TextBlock.Style>
+                            <Style TargetType="{x:Type TextBlock}">
+                                <Setter Property="Visibility" Value="Visible" />
+                                <Style.Triggers>
+                                    <Trigger Property="Text" Value="">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                    </Trigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                    <TextBlock Grid.Row="5"
+                               Margin="0,2,0,4"
+                               FontSize="10"
+                               Foreground="{DynamicResource Brush.SecondaryText}"
+                               Text="{Binding PathSummary}"
+                               TextWrapping="Wrap">
+                        <TextBlock.Style>
+                            <Style TargetType="{x:Type TextBlock}">
+                                <Setter Property="Visibility" Value="Visible" />
+                                <Style.Triggers>
+                                    <Trigger Property="Text" Value="">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                    </Trigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                    <Grid Grid.Row="6">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <ItemsControl ItemsSource="{Binding InputPins}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Orientation="Horizontal" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Margin="0,0,6,0" Orientation="Horizontal">
+                                        <local:NarrativeGraphPinConnector Width="12"
+                                                          Style="{StaticResource NarrativeGraphSemanticPinStyle}"
+                                                          Height="12"
+                                                          IsConnected="{Binding IsConnected}"
+                                                          IsHitTestVisible="{Binding IsInteractionEnabled}"
+                                                          BorderBrush="{Binding CompatibilityBrush}"
+                                                          ToolTip="{Binding Guidance}" />
+                                        <TextBlock Margin="4,0,0,0"
+                                                   VerticalAlignment="Center"
+                                                   FontSize="10"
+                                                   Foreground="{Binding CompatibilityBrush}"
+                                                   Text="{Binding Label}" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Grid.Column="1"
+                                   MinWidth="62"
+                                   Margin="4,0"
+                                   Padding="2,0"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center"
+                                   Style="{StaticResource Text.Caption}"
+                                   Text="{Binding SourceState}"
+                                   TextAlignment="Center"
+                                   TextTrimming="CharacterEllipsis"
+                                   TextWrapping="NoWrap" />
+                        <ItemsControl Grid.Column="2"
+                                      ItemsSource="{Binding OutputPins}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Orientation="Horizontal" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Margin="6,0,0,0" Orientation="Horizontal">
+                                        <TextBlock Margin="0,0,4,0"
+                                                   VerticalAlignment="Center"
+                                                   FontSize="10"
+                                                   Foreground="{Binding CompatibilityBrush}"
+                                                   Text="{Binding Label}" />
+                                        <local:NarrativeGraphPinConnector Width="12"
+                                                          Style="{StaticResource NarrativeGraphSemanticPinStyle}"
+                                                          Height="12"
+                                                          IsConnected="{Binding IsConnected}"
+                                                          IsHitTestVisible="{Binding IsInteractionEnabled}"
+                                                          BorderBrush="{Binding CompatibilityBrush}"
+                                                          ToolTip="{Binding Guidance}" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </Grid>
+                    </Grid>
+                </Grid>
+        </Border>
+        </Grid>
+        </Border>
+                            </DataTemplate>
+                        </Setter.Value>
+                    </Setter>
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsOverviewPresentation}"
+                                     Value="True">
+                            <Setter Property="ContentTemplate">
+                                <Setter.Value>
+                                    <DataTemplate>
+                                        <Border Width="230"
+                                                Height="72"
+                                                Background="{DynamicResource Brush.ElevatedBackground}"
+                                                BorderBrush="{Binding CategoryBrush}"
+                                                BorderThickness="3,1,1,1"
+                                                CornerRadius="2"
+                                                IsHitTestVisible="False"
+                                                Opacity="0.8">
+                                            <Grid Margin="8,5">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="*" />
+                                                </Grid.ColumnDefinitions>
+                                                <Ellipse Width="9"
+                                                         Height="9"
+                                                         Margin="0,0,7,0"
+                                                         Fill="{Binding CategoryBrush}" />
+                                                <TextBlock Grid.Column="1"
+                                                           VerticalAlignment="Center"
+                                                           FontSize="10"
+                                                           FontWeight="SemiBold"
+                                                           Foreground="{DynamicResource Brush.PrimaryText}"
+                                                           Text="{Binding KindTitle}"
+                                                           TextTrimming="CharacterEllipsis" />
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </Setter.Value>
+                            </Setter>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </ContentControl.Style>
+        </ContentControl>
+    </DataTemplate>
+
+    <Style x:Key="NarrativeGraphItemContainerStyle" TargetType="{x:Type nodify:ItemContainer}"
+           BasedOn="{StaticResource {x:Type nodify:ItemContainer}}">
+        <Setter Property="Location"
+                Value="{Binding Location, Mode=TwoWay}" />
+        <Setter Property="BorderBrush"
+                Value="Transparent" />
+        <Setter Property="Visibility"
+                Value="{Binding IsGraphVisible, Converter={StaticResource BooleanToVisibilityConverter}}" />
+        <Setter Property="IsSelectable" Value="True" />
+        <Style.Triggers>
+            <Trigger Property="IsSelected"
+                     Value="True">
+                <Setter Property="BorderBrush"
+                        Value="{DynamicResource Brush.Selection}" />
+                <Setter Property="BorderThickness"
+                        Value="3" />
+                <Setter Property="Panel.ZIndex"
+                        Value="50" />
+            </Trigger>
+            <DataTrigger Binding="{Binding IsGraphVisible}"
+                         Value="False">
+                <Setter Property="IsDraggable" Value="False" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style x:Key="NarrativeGraphMinimapItemContainerStyle" TargetType="{x:Type nodify:MinimapItem}">
+        <Setter Property="Location"
+                Value="{Binding Location}" />
+        <Setter Property="Width"
+                Value="230" />
+        <Setter Property="Height"
+                Value="{Binding MinimapHeight}" />
+    </Style>
+
+    <DataTemplate x:Key="NarrativeGraphMinimapItemTemplate">
+        <Border Background="{Binding CategoryBrush}"
+                Opacity="{Binding PresentationOpacity}" />
+    </DataTemplate>
+    <DataTemplate x:Key="StageNarrativeItemTemplate">
+                                        <Border Margin="0,0,4,4"
+                                                Padding="6"
+                                                Background="{DynamicResource Brush.PanelBackground}"
+                                                BorderBrush="{DynamicResource Brush.Border}"
+                                                BorderThickness="1"
+                                                ToolTip="{Binding Evidence}">
+                                            <StackPanel>
+                                                <TextBlock FontWeight="SemiBold"
+                                                           Text="{Binding Title}"
+                                                           TextWrapping="Wrap" />
+                                                <TextBlock Margin="0,2,0,0"
+                                                           Text="{Binding Summary}"
+                                                           TextWrapping="Wrap" />
+                                                <TextBlock Margin="0,3,0,0"
+                                                           Style="{StaticResource Text.Caption}"
+                                                           Text="{Binding ContextText}"
+                                                           TextWrapping="Wrap" />
+                                            </StackPanel>
+                                        </Border>
+                                    </DataTemplate>
+
+    <Style x:Key="NarrativeGraphViewportBorderStyle" TargetType="{x:Type Border}">
+                                            <Setter Property="Background"
+                                                    Value="{DynamicResource Brush.ApplicationBackground}" />
+                                            <Setter Property="BorderBrush"
+                                                    Value="{DynamicResource Brush.Border}" />
+                                            <Setter Property="BorderThickness"
+                                                    Value="{DynamicResource Thickness.Border}" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsEditMode}"
+                                                             Value="True">
+                                                    <Setter Property="Background"
+                                                            Value="{DynamicResource Brush.PanelBackground}" />
+                                                    <Setter Property="BorderBrush"
+                                                            Value="{DynamicResource Brush.Selection}" />
+                                                    <Setter Property="BorderThickness"
+                                                            Value="3" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+
+    <Style x:Key="NarrativeGraphDenseOverviewStyle" TargetType="{x:Type Border}">
+                                                    <Setter Property="Visibility"
+                                                            Value="Collapsed" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding UsesSemanticZoomOverview}"
+                                                                     Value="True">
+                                                            <Setter Property="Visibility"
+                                                                    Value="Visible" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+
+    <Style x:Key="NarrativeGraphConnectionStatusStyle" TargetType="{x:Type Border}">
+                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding HasConnectionStatus}"
+                                                                     Value="True">
+                                                            <Setter Property="Visibility" Value="Visible" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+
+    <Style x:Key="NarrativeGraphEditOverlayStyle" TargetType="{x:Type Border}">
+                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsEditMode}" Value="True">
+                                                            <Setter Property="Visibility" Value="Visible" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+
+    <Style x:Key="NarrativeGraphStageFocusOverlayStyle" TargetType="{x:Type Border}">
+                                                    <Setter Property="Visibility"
+                                                            Value="Collapsed" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsQuestStageFocusActive}"
+                                                                     Value="True">
+                                                            <Setter Property="Visibility"
+                                                                    Value="Visible" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+
+    <Style x:Key="NarrativeGraphMinimapHostStyle" TargetType="{x:Type Border}">
+                                                    <Setter Property="Visibility"
+                                                            Value="Collapsed" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsMinimapVisible}"
+                                                                     Value="True">
+                                                            <Setter Property="Visibility"
+                                                                    Value="Visible" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+
+    <Style x:Key="NarrativeGraphEmptyStateStyle" TargetType="Border">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsEmpty}" Value="True">
+                                                    <Setter Property="Visibility" Value="Visible" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+
+    <Style x:Key="NarrativeGraphStageSummaryExpanderStyle" TargetType="{x:Type Expander}"
+                                               BasedOn="{StaticResource {x:Type Expander}}">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsQuestStageFocusActive}"
+                                                             Value="True">
+                                                    <Setter Property="Visibility" Value="Visible" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+
+    <Style x:Key="NarrativeGraphCreationToolsStyle" TargetType="{x:Type WrapPanel}">
+                                                <Setter Property="Visibility" Value="Collapsed" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsEditMode}" Value="True">
+                                                        <Setter Property="Visibility" Value="Visible" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+
+    <Style x:Key="NarrativeGraphEditActionsStyle" TargetType="{x:Type StackPanel}">
+                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsEditMode}" Value="True">
+                                                            <Setter Property="Visibility" Value="Visible" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+
+    <Style x:Key="NarrativeGraphViewModeButtonStyle" TargetType="{x:Type Button}"
+                                                       BasedOn="{StaticResource {x:Type Button}}">
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsViewMode}" Value="True">
+                                                            <Setter Property="BorderBrush" Value="{DynamicResource Brush.Selection}" />
+                                                            <Setter Property="BorderThickness" Value="2" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+
+    <Style x:Key="NarrativeGraphEditModeButtonStyle" TargetType="{x:Type Button}"
+                                                       BasedOn="{StaticResource {x:Type Button}}">
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsEditMode}" Value="True">
+                                                            <Setter Property="BorderBrush" Value="{DynamicResource Brush.Selection}" />
+                                                            <Setter Property="BorderThickness" Value="2" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+
+    <Style x:Key="NarrativeGraphDialogueFocusButtonStyle" TargetType="{x:Type Button}"
+                                                       BasedOn="{StaticResource {x:Type Button}}">
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsDialogueFocusActive}" Value="True">
+                                                            <Setter Property="BorderBrush" Value="{DynamicResource Brush.Selection}" />
+                                                            <Setter Property="BorderThickness" Value="2" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+
+    <Style x:Key="NarrativeGraphConditionFocusButtonStyle" TargetType="{x:Type Button}"
+                                                       BasedOn="{StaticResource {x:Type Button}}">
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsConditionFocusActive}" Value="True">
+                                                            <Setter Property="BorderBrush" Value="{DynamicResource Brush.Selection}" />
+                                                            <Setter Property="BorderThickness" Value="2" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+
+    <Style x:Key="NarrativeGraphSceneFocusButtonStyle" TargetType="{x:Type Button}"
+                                                       BasedOn="{StaticResource {x:Type Button}}">
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsSceneFocusActive}" Value="True">
+                                                            <Setter Property="BorderBrush" Value="{DynamicResource Brush.Selection}" />
+                                                            <Setter Property="BorderThickness" Value="2" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+
+    <Style x:Key="NarrativeGraphScriptFocusButtonStyle" TargetType="{x:Type Button}"
+                                                       BasedOn="{StaticResource {x:Type Button}}">
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsScriptFocusActive}" Value="True">
+                                                            <Setter Property="BorderBrush" Value="{DynamicResource Brush.Selection}" />
+                                                            <Setter Property="BorderThickness" Value="2" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+
+    <Style x:Key="NarrativeGraphUnresolvedFocusButtonStyle" TargetType="{x:Type Button}"
+                                                       BasedOn="{StaticResource {x:Type Button}}">
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsUnresolvedFocusActive}" Value="True">
+                                                            <Setter Property="BorderBrush" Value="{DynamicResource Brush.Selection}" />
+                                                            <Setter Property="BorderThickness" Value="2" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+
+
+</ResourceDictionary>

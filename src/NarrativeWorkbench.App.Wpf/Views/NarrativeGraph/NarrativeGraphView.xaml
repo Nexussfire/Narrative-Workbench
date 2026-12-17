@@ -1,0 +1,177 @@
+<UserControl x:Class="NarrativeWorkbench.App.Wpf.NarrativeGraphView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:NarrativeWorkbench.App.Wpf"
+             xmlns:nodify="clr-namespace:Nodify;assembly=Nodify"
+             Background="Transparent">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="NarrativeGraphTemplates.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
+    <Grid>
+    <Border
+        Style="{StaticResource NarrativeGraphViewportBorderStyle}">
+        
+        <Grid x:Name="NarrativeGraphViewportHost"
+              ClipToBounds="True">
+            <Grid x:Name="NarrativeGraphDotGrid"
+                  IsHitTestVisible="False"
+                  ClipToBounds="True">
+                <Grid.Background>
+                    <DrawingBrush TileMode="Tile"
+                                  ViewportUnits="Absolute"
+                                  ViewboxUnits="Absolute"
+                                  Viewport="0,0,20,20"
+                                  Viewbox="0,0,20,20"
+                                  Opacity="0.32"
+                                  Transform="{Binding ViewportTransform, ElementName=NarrativeGraphEditor}">
+                        <DrawingBrush.Drawing>
+                            <GeometryDrawing Brush="{DynamicResource Brush.SecondaryText}">
+                                <GeometryDrawing.Geometry>
+                                    <EllipseGeometry Center="1.5,1.5"
+                                                     RadiusX="1.15"
+                                                     RadiusY="1.15" />
+                                </GeometryDrawing.Geometry>
+                            </GeometryDrawing>
+                        </DrawingBrush.Drawing>
+                    </DrawingBrush>
+                </Grid.Background>
+            </Grid>
+            <local:NarrativeGraphSimplifiedConnectionLayer
+                x:Name="NarrativeGraphSimplifiedEdges"
+                Connections="{Binding SimplifiedConnections}"
+                IsHitTestVisible="False"
+                RenderTransform="{Binding ViewportTransform, ElementName=NarrativeGraphEditor}" />
+            <nodify:NodifyEditor x:Name="NarrativeGraphEditor"
+                               Connections="{Binding RealizedConnections}"
+                               ItemsSource="{Binding RealizedNodes}"
+                               SelectedItem="{Binding SelectedGraphItem, Mode=TwoWay}"
+                               SelectedItems="{Binding SelectedNodes, Mode=OneWay}"
+                               PendingConnection="{Binding PendingConnection}"
+                               ItemsDragStartedCommand="{Binding BeginMoveCommand}"
+                               ItemsDragCompletedCommand="{Binding CompleteMoveCommand}"
+                               PreviewMouseLeftButtonDown="NarrativeGraphEditor_PreviewMouseLeftButtonDown"
+                               GridCellSize="20"
+                               ViewportLocation="{Binding ViewportLocation, Mode=TwoWay}"
+                               ViewportZoom="{Binding ViewportZoom, Mode=TwoWay}"
+                               Loaded="NarrativeGraphEditor_Loaded"
+                               ViewportUpdated="NarrativeGraphEditor_ViewportUpdated"
+                               Button.Click="DialogueMenuChoice_Click"
+                               Style="{StaticResource NarrativeGraphEditorStyle}"
+                               PendingConnectionTemplate="{StaticResource NarrativeGraphPendingConnectionTemplate}"
+                               ConnectionTemplate="{StaticResource NarrativeGraphDetailedConnectionTemplate}"
+                               ItemTemplate="{StaticResource NarrativeGraphNodeTemplate}"
+                               ItemContainerStyle="{StaticResource NarrativeGraphItemContainerStyle}">
+            </nodify:NodifyEditor>
+            <Border Margin="12"
+                    Padding="8,4"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Top"
+                    Background="{DynamicResource Brush.PanelBackground}"
+                    BorderBrush="{DynamicResource Brush.Border}"
+                    BorderThickness="1"
+                    IsHitTestVisible="False"
+                        Style="{StaticResource NarrativeGraphDenseOverviewStyle}">
+                
+                <TextBlock FontWeight="SemiBold"
+                           Style="{StaticResource Text.Caption}"
+                           Text="DENSE OVERVIEW" />
+            </Border>
+            <Border HorizontalAlignment="Left"
+                    VerticalAlignment="Bottom"
+                    Margin="10"
+                    Padding="8,4"
+                    Background="{DynamicResource Brush.PanelBackground}"
+                    BorderBrush="{DynamicResource Brush.Border}"
+                    BorderThickness="1"
+                        Style="{StaticResource NarrativeGraphConnectionStatusStyle}">
+                
+                <TextBlock Text="{Binding ConnectionStatus}"
+                           TextWrapping="Wrap"
+                           MaxWidth="420" />
+            </Border>
+            <Border Margin="12"
+                    Padding="8,5"
+                    HorizontalAlignment="Left"
+                    VerticalAlignment="Top"
+                    Background="{DynamicResource Brush.ElevatedBackground}"
+                    BorderBrush="{DynamicResource Brush.Selection}"
+                    BorderThickness="1"
+                    IsHitTestVisible="False"
+                        Style="{StaticResource NarrativeGraphEditOverlayStyle}">
+                
+                <StackPanel>
+                    <TextBlock FontWeight="Bold" Text="EDIT MODE" />
+                    <TextBlock Style="{StaticResource Text.Caption}"
+                               Text="Working draft - source plugin unchanged" />
+                    <TextBlock MaxWidth="390"
+                               Style="{StaticResource Text.Caption}"
+                               Text="Drag from an output pin to a compatible matching-color input pin."
+                               TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+            <Border Margin="12"
+                    Padding="12,8"
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Top"
+                    Background="{DynamicResource Brush.ElevatedBackground}"
+                    BorderBrush="{DynamicResource Brush.Category.Quest}"
+                    BorderThickness="2"
+                    IsHitTestVisible="False"
+                        Style="{StaticResource NarrativeGraphStageFocusOverlayStyle}">
+                
+                <StackPanel Orientation="Horizontal">
+                    <Path Width="20"
+                          Height="20"
+                          Margin="0,0,8,0"
+                          Data="{StaticResource Icon.QuestStage}"
+                          Fill="{DynamicResource Brush.Category.Quest}"
+                          Stretch="Uniform" />
+                    <TextBlock VerticalAlignment="Center"
+                               FontSize="16"
+                               FontWeight="Bold"
+                               Text="{Binding ActiveQuestStageFilterLabel}" />
+                </StackPanel>
+            </Border>
+            <Border Width="220"
+                    Height="140"
+                    Margin="12"
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Bottom"
+                    Background="{DynamicResource Brush.PanelBackground}"
+                    BorderBrush="{DynamicResource Brush.Border}"
+                    BorderThickness="1"
+                        Style="{StaticResource NarrativeGraphMinimapHostStyle}">
+                
+                <nodify:Minimap ItemsSource="{Binding Nodes}"
+                                ViewportLocation="{Binding ViewportLocation, ElementName=NarrativeGraphEditor}"
+                                ViewportSize="{Binding ViewportSize, ElementName=NarrativeGraphEditor}"
+                                ItemContainerStyle="{StaticResource NarrativeGraphMinimapItemContainerStyle}"
+                                ItemTemplate="{StaticResource NarrativeGraphMinimapItemTemplate}"
+                                Zoom="NarrativeGraphMinimap_Zoom">
+                </nodify:Minimap>
+            </Border>
+        </Grid>
+    </Border>
+    <Border
+            Margin="24"
+            Padding="16"
+            HorizontalAlignment="Center"
+            VerticalAlignment="Center"
+            Background="{DynamicResource Brush.PanelBackground}"
+            BorderBrush="{DynamicResource Brush.Border}"
+            BorderThickness="1"
+            CornerRadius="3"
+            IsHitTestVisible="False"
+                Style="{StaticResource NarrativeGraphEmptyStateStyle}">
+        
+        <TextBlock MaxWidth="520"
+                   Text="{Binding EmptyMessage}"
+                   TextAlignment="Center"
+                   TextWrapping="Wrap" />
+    </Border>
+    </Grid>
+</UserControl>

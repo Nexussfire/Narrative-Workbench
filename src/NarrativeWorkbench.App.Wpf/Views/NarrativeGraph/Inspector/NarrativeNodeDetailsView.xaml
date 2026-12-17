@@ -1,0 +1,244 @@
+<UserControl
+    x:Class="NarrativeWorkbench.App.Wpf.NarrativeNodeDetailsView" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:NarrativeWorkbench.App.Wpf">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary
+                    Source="NarrativeGraphInspectorTemplates.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+            <DataTemplate
+                x:Key="InspectorValidationIssueTemplate">
+                <Button
+                    Margin="0,2,0,0"
+                    Padding="6"
+                    HorizontalContentAlignment="Left"
+                    Tag="{Binding}"
+                    Click="InspectorValidationIssue_Click"
+                    local:ButtonIcon.Brush="{DynamicResource Brush.Category.Dialogue}"
+                    local:ButtonIcon.Geometry="{StaticResource Icon.Information}">
+                    <TextBlock
+                        TextWrapping="Wrap">
+                        <Run
+                            FontWeight="SemiBold"
+                            Text="{Binding Severity}" />
+                        <Run
+                            Text=": " />
+                        <Run
+                            Text="{Binding Message}" />
+                    </TextBlock>
+                </Button>
+            </DataTemplate>
+        </ResourceDictionary>
+    </UserControl.Resources>
+    <StackPanel>
+        <Border
+            Margin="0,0,0,8"
+            Padding="8"
+            Background="{DynamicResource Brush.PanelBackground}"
+            BorderBrush="{DynamicResource Brush.Border}"
+            BorderThickness="1">
+            <FrameworkElement.Style>
+                <Style
+                    TargetType="{x:Type Border}">
+                    <Setter
+                        Property="Visibility"
+                        Value="Collapsed" />
+                    <Style.Triggers>
+                        <DataTrigger
+                            Value="True"
+                            Binding="{Binding HasActiveStageNarrativeSummary}">
+                            <Setter
+                                Property="Visibility"
+                                Value="Visible" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </FrameworkElement.Style>
+            <StackPanel>
+                <TextBlock
+                    Style="{StaticResource Text.SectionHeading}"
+                    Text="Stage narrative context" />
+                <TextBlock
+                    FontWeight="SemiBold"
+                    TextWrapping="Wrap"
+                    Text="{Binding ActiveStageSummaryTitle}" />
+                <TextBlock
+                    Margin="0,3,0,0"
+                    Style="{StaticResource Text.Caption}"
+                    TextWrapping="Wrap"
+                    Text="{Binding ActiveStageSummaryMetrics}" />
+            </StackPanel>
+        </Border>
+        <TextBlock
+            Style="{StaticResource Text.SectionHeading}"
+            Text="Narrative meaning" />
+        <TextBox
+            FontSize="15"
+            FontWeight="SemiBold"
+            Style="{StaticResource InspectorReadOnlyText}"
+            Text="{Binding SelectedNodeTitle, Mode=OneWay}" />
+        <StackPanel>
+            <FrameworkElement.Style>
+                <Style
+                    TargetType="{x:Type StackPanel}">
+                    <Setter
+                        Property="Visibility"
+                        Value="Collapsed" />
+                    <Style.Triggers>
+                        <DataTrigger
+                            Value="True"
+                            Binding="{Binding IsSelectedDialogueNode}">
+                            <Setter
+                                Property="Visibility"
+                                Value="Visible" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </FrameworkElement.Style>
+            <TextBlock
+                Style="{StaticResource Text.SectionHeading}"
+                Text="Dialogue" />
+            <TextBox
+                FontSize="14"
+                Style="{StaticResource InspectorReadOnlyText}"
+                Text="{Binding SelectedNodeDialogueText, Mode=OneWay}" />
+        </StackPanel>
+        <TextBlock
+            Style="{StaticResource Text.SectionHeading}"
+            Text="Summary" />
+        <TextBox
+            Style="{StaticResource InspectorReadOnlyText}"
+            Text="{Binding SelectedNodeSummary, Mode=OneWay}" />
+        <TextBlock
+            Style="{StaticResource Text.SectionHeading}"
+            Text="Dialogue relationship evidence" />
+        <TextBlock
+            TextWrapping="Wrap"
+            Text="{Binding SelectedEntryRoleSummary, StringFormat=Entry roles: {0}}" />
+        <TextBlock
+            TextWrapping="Wrap"
+            Text="{Binding SelectedSourcePatternSummary, StringFormat=Source pattern: {0}}" />
+        <TextBlock
+            TextWrapping="Wrap"
+            Text="{Binding SelectedFlowEvidenceSummary}" />
+        <TextBlock
+            TextWrapping="Wrap"
+            Text="{Binding SelectedSpeakerOwnershipSummary}" />
+        <ItemsControl
+            ItemTemplate="{StaticResource InspectorStringTemplate}"
+            ItemsSource="{Binding SelectedImportedConditionGroupDetails}" />
+        <ItemsControl
+            ItemsSource="{Binding SelectedConditionMemberCapabilities}">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <Expander
+                        Margin="0,4,0,0"
+                        IsExpanded="True"
+                        Header="{Binding Header}">
+                        <ItemsControl
+                            ItemTemplate="{StaticResource InspectorStringTemplate}"
+                            ItemsSource="{Binding Details}" />
+                    </Expander>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <ItemsControl
+            ItemsSource="{Binding SelectedNodeExplanationSections}">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <StackPanel>
+                        <TextBlock
+                            Style="{StaticResource Text.SectionHeading}"
+                            Text="{Binding Title}" />
+                        <ItemsControl
+                            ItemsSource="{Binding Details}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid
+                                        Margin="0,2">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition
+                                                Width="Auto" />
+                                            <ColumnDefinition
+                                                Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock
+                                            Margin="0,0,8,0"
+                                            FontWeight="SemiBold"
+                                            Text="{Binding Label, StringFormat={}{0}:}" />
+                                        <TextBox
+                                            Grid.Column="1"
+                                            Style="{StaticResource InspectorReadOnlyText}"
+                                            Text="{Binding Value, Mode=OneWay}" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <TextBlock
+            Style="{StaticResource Text.SectionHeading}"
+            Text="Path context" />
+        <TextBlock
+            FontWeight="SemiBold"
+            Foreground="{DynamicResource Brush.Category.Dialogue}"
+            TextWrapping="Wrap"
+            Text="{Binding SelectedPathLabel}" />
+        <TextBlock
+            Margin="0,3,0,0"
+            FontWeight="SemiBold"
+            Foreground="{DynamicResource Brush.DiagnosticWarning}"
+            TextWrapping="Wrap"
+            Text="{Binding SelectedPathAppliesToLabel}" />
+        <ItemsControl
+            Margin="0,4,0,0"
+            ItemTemplate="{StaticResource InspectorStringTemplate}"
+            ItemsSource="{Binding SelectedPathHierarchy}" />
+        <TextBlock
+            Margin="0,5,0,0"
+            TextWrapping="Wrap"
+            Text="{Binding SelectedPathOrderLabel}" />
+        <TextBlock
+            Margin="0,3,0,0"
+            Style="{StaticResource Text.Caption}"
+            Text="{Binding SelectedPathOrderingEvidence}" />
+        <TextBlock
+            Style="{StaticResource Text.SectionHeading}"
+            Text="Incoming relationships" />
+        <ItemsControl
+            ItemTemplate="{StaticResource InspectorStringTemplate}"
+            ItemsSource="{Binding SelectedIncomingPathRelationships}" />
+        <TextBlock
+            Style="{StaticResource Text.SectionHeading}"
+            Text="Outgoing relationships" />
+        <ItemsControl
+            ItemTemplate="{StaticResource InspectorStringTemplate}"
+            ItemsSource="{Binding SelectedOutgoingPathRelationships}" />
+        <TextBlock
+            Style="{StaticResource Text.SectionHeading}"
+            Text="Conversation" />
+        <TextBox
+            Style="{StaticResource InspectorReadOnlyText}"
+            Text="{Binding SelectedOutgoingSummary, Mode=OneWay}" />
+        <TextBlock
+            Margin="0,6,0,0"
+            Style="{StaticResource Text.Caption}"
+            Text="{Binding SelectedConditionGroupSummary}" />
+        <ItemsControl
+            Margin="0,4,0,0"
+            ItemTemplate="{StaticResource InspectorStringTemplate}"
+            ItemsSource="{Binding SelectedNodeConditions}" />
+        <TextBlock
+            Style="{StaticResource Text.SectionHeading}"
+            Text="Support and validation" />
+        <TextBox
+            Style="{StaticResource InspectorReadOnlyText}"
+            Text="{Binding SelectedInspectorSupportReason, Mode=OneWay}" />
+        <ItemsControl
+            Margin="0,4,0,0"
+            ItemTemplate="{StaticResource InspectorValidationIssueTemplate}"
+            ItemsSource="{Binding SelectedNodeValidationIssues}" />
+    </StackPanel>
+</UserControl>

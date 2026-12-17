@@ -1,0 +1,28 @@
+<?xml version="1.0"?>
+<SyntaxDefinition name="Papyrus" xmlns="http://icsharpcode.net/sharpdevelop/syntaxdefinition/2008">
+  <Color name="Comment" foreground="#7DA56D" />
+  <Color name="String" foreground="#D9B57C" />
+  <Color name="Number" foreground="#9CC7E8" />
+  <Color name="Keyword" foreground="#74B8FF" fontWeight="bold" />
+  <Color name="Type" foreground="#71D0B3" />
+  <RuleSet ignoreCase="true">
+    <Span color="Comment" begin=";/" end="/;" multiline="true" />
+    <Span color="Comment" begin="\{" end="\}" multiline="true" />
+    <Span color="Comment" begin=";" />
+    <Span color="String" begin="&quot;" end="&quot;" />
+    <Keywords color="Keyword">
+      <Word>as</Word><Word>auto</Word><Word>autoreadonly</Word><Word>conditional</Word>
+      <Word>else</Word><Word>elseif</Word><Word>endevent</Word><Word>endfunction</Word>
+      <Word>endif</Word><Word>endproperty</Word><Word>endstate</Word><Word>endwhile</Word>
+      <Word>event</Word><Word>extends</Word><Word>false</Word><Word>function</Word>
+      <Word>global</Word><Word>hidden</Word><Word>if</Word><Word>import</Word>
+      <Word>native</Word><Word>new</Word><Word>none</Word><Word>parent</Word>
+      <Word>property</Word><Word>return</Word><Word>scriptname</Word><Word>self</Word>
+      <Word>state</Word><Word>true</Word><Word>while</Word>
+    </Keywords>
+    <Keywords color="Type">
+      <Word>bool</Word><Word>float</Word><Word>int</Word><Word>string</Word>
+    </Keywords>
+    <Rule color="Number">\b(0[xX][0-9a-fA-F]+|[0-9]+(\.[0-9]+)?)\b</Rule>
+  </RuleSet>
+</SyntaxDefinition>

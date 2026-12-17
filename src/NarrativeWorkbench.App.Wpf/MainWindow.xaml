@@ -1,0 +1,1530 @@
+<Window x:Class="NarrativeWorkbench.App.Wpf.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:NarrativeWorkbench.App.Wpf"
+        xmlns:nodify="clr-namespace:Nodify;assembly=Nodify"
+        mc:Ignorable="d"
+        Title="Narrative Workbench"
+        Height="760"
+        Width="1280"
+        MinHeight="600"
+        MinWidth="900"
+        Background="{DynamicResource Brush.ApplicationBackground}"
+        Foreground="{DynamicResource Brush.PrimaryText}"
+        Closing="Window_Closing"
+        PreviewKeyDown="Window_PreviewKeyDown">
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Views/NarrativeGraph/NarrativeGraphTemplates.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Window.Resources>
+    <Grid Margin="{DynamicResource SpacingInset.Medium}"
+          Background="{DynamicResource Brush.ApplicationBackground}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition x:Name="DiagnosticsSplitterRow"
+                           Height="5" />
+            <RowDefinition x:Name="DiagnosticsRow"
+                           Height="150" />
+        </Grid.RowDefinitions>
+
+        <local:WorkspaceHeaderView x:Name="WorkspaceHeader"
+                                    Grid.Row="0"
+                                    RequestRaised="WorkspaceHeader_RequestRaised" />
+
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition x:Name="ExplorerColumn"
+                                  Width="260"
+                                  MinWidth="220" />
+                <ColumnDefinition Width="5" />
+                <ColumnDefinition Width="*"
+                                  MinWidth="350" />
+                <ColumnDefinition Width="5" />
+                <ColumnDefinition x:Name="InspectorColumn"
+                                  Width="420"
+                                  MinWidth="280" />
+            </Grid.ColumnDefinitions>
+
+            <Border Grid.Column="0"
+                    Style="{StaticResource Panel.Border}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <Grid Margin="0,0,0,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Style="{StaticResource Text.PrimaryHeading}"
+                                   Text="Quest Explorer" />
+                        <Button x:Name="NewQuestButton"
+                                Grid.Column="1"
+                                Margin="4,0,0,0"
+                                Click="NewQuest_Click"
+                                Content="New"
+                                IsEnabled="False"
+                                ToolTip="Create a draft-owned quest in the active PluginBench project"
+                                local:ButtonIcon.Brush="{DynamicResource Brush.Category.Quest}"
+                                local:ButtonIcon.Geometry="{StaticResource Icon.Quest}" />
+                        <Button x:Name="UndoQuestCreationButton"
+                                Grid.Column="2"
+                                Width="28"
+                                Margin="4,0,0,0"
+                                Click="UndoQuestCreation_Click"
+                                Content=""
+                                IsEnabled="False"
+                                ToolTip="Undo the last new-quest transaction"
+                                local:ButtonIcon.Geometry="{StaticResource Icon.Undo}" />
+                        <Button x:Name="RedoQuestCreationButton"
+                                Grid.Column="3"
+                                Width="28"
+                                Margin="4,0,0,0"
+                                Click="RedoQuestCreation_Click"
+                                Content=""
+                                IsEnabled="False"
+                                ToolTip="Restore the last undone quest with the same identities"
+                                local:ButtonIcon.Geometry="{StaticResource Icon.Redo}" />
+                    </Grid>
+                    <Grid Grid.Row="1"
+                          Margin="0,0,0,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Path Width="14"
+                              Height="14"
+                              Margin="0,0,6,0"
+                              VerticalAlignment="Center"
+                              Data="{StaticResource Icon.Search}"
+                              Fill="Transparent"
+                              Stroke="{DynamicResource Brush.SecondaryText}"
+                              StrokeThickness="2"
+                              Stretch="Uniform" />
+                        <Grid Grid.Column="1">
+                            <TextBox x:Name="QuestExplorerSearchTextBox"
+                                     TextChanged="QuestExplorerSearchTextBox_TextChanged"
+                                     ToolTip="Filter Quest Explorer by Editor ID, name, source identity, or state" />
+                            <TextBlock Margin="7,0"
+                                       VerticalAlignment="Center"
+                                       Foreground="{DynamicResource Brush.SecondaryText}"
+                                       IsHitTestVisible="False"
+                                       Text="Filter quests">
+                                <TextBlock.Style>
+                                    <Style TargetType="{x:Type TextBlock}">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding Text, ElementName=QuestExplorerSearchTextBox}"
+                                                         Value="">
+                                                <Setter Property="Visibility" Value="Visible" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                        </Grid>
+                        <TextBlock x:Name="QuestExplorerFilterCountTextBlock"
+                                   Grid.Column="2"
+                                   Margin="6,0,0,0"
+                                   VerticalAlignment="Center"
+                                   Style="{StaticResource Text.Caption}"
+                                   Text="0" />
+                    </Grid>
+                    <DataGrid x:Name="QuestDataGrid"
+                              Grid.Row="2"
+                              AutoGenerateColumns="False"
+                              CanUserAddRows="False"
+                              IsReadOnly="True"
+                              LoadingRow="QuestDataGrid_LoadingRow"
+                              SelectionChanged="QuestDataGrid_SelectionChanged"
+                              SelectionMode="Single">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Width="2*"
+                                                Binding="{Binding Identifier}"
+                                                Header="ID / Key" />
+                            <DataGridTextColumn Width="3*"
+                                                Binding="{Binding DisplayName}"
+                                                Header="Display name" />
+                            <DataGridTextColumn Width="Auto"
+                                                Binding="{Binding StageCount}"
+                                                Header="Stages" />
+                            <DataGridTextColumn Width="Auto"
+                                                Binding="{Binding OwnershipLabel}"
+                                                Header="State" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                    <Expander x:Name="NpcConnectionsExpander"
+                              Grid.Row="3"
+                              Margin="0,8,0,0"
+                              Header="Plugin Persistent NPCs (0)"
+                              IsExpanded="False">
+                        <DataGrid x:Name="NpcConnectionsDataGrid"
+                                  MinHeight="100"
+                                  MaxHeight="240"
+                                  AutoGenerateColumns="False"
+                                  CanUserAddRows="False"
+                                  IsReadOnly="True"
+                                  ScrollViewer.CanContentScroll="True"
+                                  ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                                  ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                  PreviewMouseLeftButtonDown="NpcConnectionsDataGrid_PreviewMouseLeftButtonDown"
+                                  SelectionMode="Single">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Width="2*"
+                                                    Binding="{Binding DisplayName}"
+                                                    Header="NPC" />
+                                <DataGridTextColumn Width="3*"
+                                                    Binding="{Binding QuestDisplay}"
+                                                    Header="Quests" />
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Expander>
+                </Grid>
+            </Border>
+
+            <GridSplitter Grid.Column="1"
+                          Width="5"
+                          HorizontalAlignment="Stretch"
+                          ResizeBehavior="PreviousAndNext"
+                          ResizeDirection="Columns" />
+
+            <Border Grid.Column="2"
+                    Padding="0"
+                    Style="{StaticResource Panel.Border}">
+                <TabControl x:Name="WorkspaceTabControl"
+                            SelectionChanged="WorkspaceTabControl_SelectionChanged">
+                    <TabItem Header="Quest">
+                        <ScrollViewer Padding="{DynamicResource SpacingInset.Medium}"
+                                      VerticalScrollBarVisibility="Auto">
+                            <StackPanel x:Name="InspectorPanel">
+                                <TextBlock Style="{StaticResource Text.PrimaryHeading}"
+                                           Text="Quest Inspector" />
+                                <TextBlock Style="{StaticResource Text.SectionHeading}"
+                                           Text="Quest" />
+                                <TextBlock Style="{StaticResource Text.Body}"
+                                           Text="{Binding Quest.EditorId, TargetNullValue=(none)}" />
+                                <TextBlock Style="{StaticResource Text.Body}"
+                                           Text="{Binding Quest.DisplayName, TargetNullValue=(no display name)}" />
+                                <TextBlock Style="{StaticResource Text.Caption}"
+                                           Text="{Binding Quest.SourceIdentifier}" />
+                                <TextBlock Style="{StaticResource Text.Caption}"
+                                           Text="{Binding Ownership}" />
+                                <TextBlock Style="{StaticResource Text.Caption}"
+                                           Text="{Binding ProjectAssociation}" />
+
+                                <TextBlock Style="{StaticResource Text.SectionHeading}"
+                                           Text="Stages" />
+                                <Border Padding="8" Style="{StaticResource Panel.Border}">
+                                    <DockPanel>
+                                        <Button DockPanel.Dock="Right" Margin="8,0,0,0"
+                                                Content="Open Quest Progress"
+                                                Click="OpenQuestProgress_Click" />
+                                        <StackPanel>
+                                            <TextBlock Style="{StaticResource Text.Body}"
+                                                       Text="{Binding Details.StageCount, StringFormat={}{0} source stage(s)}" />
+                                            <TextBlock Style="{StaticResource Text.Caption}"
+                                                       Text="Journal entries and objectives are preserved individually in Quest Progress." />
+                                        </StackPanel>
+                                    </DockPanel>
+                                </Border>
+
+                                <TextBlock Style="{StaticResource Text.SectionHeading}"
+                                           Text="Skyrim Source" />
+                                <Grid ClipToBounds="True">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="150" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+                                    <TextBlock Grid.Row="0" Style="{StaticResource Text.Caption}" Text="Plugin" />
+                                    <TextBlock Grid.Row="0" Grid.Column="1" Style="{StaticResource Text.Body}" Text="{Binding Details.SourcePlugin}" />
+                                    <TextBlock Grid.Row="1" Style="{StaticResource Text.Caption}" Text="FormKey" />
+                                    <TextBlock Grid.Row="1" Grid.Column="1" Style="{StaticResource Text.Body}" Text="{Binding Details.SourceFormKey}" />
+                                    <TextBlock Grid.Row="2" Style="{StaticResource Text.Caption}" Text="Priority" />
+                                    <TextBlock Grid.Row="2" Grid.Column="1" Style="{StaticResource Text.Body}" Text="{Binding Details.Priority}" />
+                                    <TextBlock Grid.Row="3" Style="{StaticResource Text.Caption}" Text="Flags" />
+                                    <TextBlock Grid.Row="3" Grid.Column="1" Style="{StaticResource Text.Body}" Text="{Binding Details.QuestFlags}" />
+                                    <TextBlock Grid.Row="4" Style="{StaticResource Text.Caption}" Text="Event type" />
+                                    <TextBlock Grid.Row="4" Grid.Column="1" Style="{StaticResource Text.Body}" Text="{Binding EventType}" />
+                                    <TextBlock Grid.Row="5" Style="{StaticResource Text.Caption}" Text="Aliases" />
+                                    <TextBlock Grid.Row="5" Grid.Column="1" Style="{StaticResource Text.Body}" Text="{Binding Details.AliasCount}" />
+                                    <TextBlock Grid.Row="6" Style="{StaticResource Text.Caption}" Text="Dialogue branches" />
+                                    <TextBlock Grid.Row="6" Grid.Column="1" Style="{StaticResource Text.Body}" Text="{Binding Details.DialogueBranchCount}" />
+                                    <TextBlock Grid.Row="7" Style="{StaticResource Text.Caption}" Text="Dialogue topics" />
+                                    <TextBlock Grid.Row="7" Grid.Column="1" Style="{StaticResource Text.Body}" Text="{Binding Details.DialogueTopicCount}" />
+                                    <TextBlock Grid.Row="8" Style="{StaticResource Text.Caption}" Text="Scenes" />
+                                    <TextBlock Grid.Row="8" Grid.Column="1" Style="{StaticResource Text.Body}" Text="{Binding Details.ReferencedSceneCount}" />
+                                    <TextBlock Grid.Row="9" Style="{StaticResource Text.Caption}" Text="VMAD" />
+                                    <TextBlock Grid.Row="9" Grid.Column="1" Style="{StaticResource Text.Body}" Text="{Binding VmadStatus}" />
+                                    <TextBlock Grid.Row="10" Style="{StaticResource Text.Caption}" Text="Attached scripts" />
+                                    <TextBlock Grid.Row="10" Grid.Column="1" Style="{StaticResource Text.Body}" Text="{Binding Details.AttachedScriptCount}" />
+                                    <TextBlock Grid.Row="11" Style="{StaticResource Text.Caption}" Text="Display name text" />
+                                    <TextBlock Grid.Row="11" Grid.Column="1" Style="{StaticResource Text.Body}" Text="{Binding Details.DisplayNameLocalizationState}" />
+                                    <TextBlock Grid.Row="12" Style="{StaticResource Text.Caption}" Text="Stage log text" />
+                                    <TextBlock Grid.Row="12" Grid.Column="1" Style="{StaticResource Text.Body}" Text="{Binding Details.StageLogLocalizationState}" />
+                                    <TextBlock Grid.Row="13" Style="{StaticResource Text.Caption}" Text="Stage count" />
+                                    <TextBlock Grid.Row="13" Grid.Column="1" Style="{StaticResource Text.Body}" Text="{Binding Details.StageCount}" />
+                                </Grid>
+
+                                <DockPanel Margin="0,12,0,4">
+                                    <Button Margin="8,0,0,0"
+                                            Padding="8,3"
+                                            HorizontalAlignment="Right"
+                                            Click="AddQuestAlias_Click"
+                                            local:ButtonIcon.Brush="{DynamicResource Brush.Category.Alias}"
+                                            local:ButtonIcon.Geometry="{StaticResource Icon.Alias}"
+                                            Content="Add Alias"
+                                            DockPanel.Dock="Right" />
+                                    <TextBlock Style="{StaticResource Text.SectionHeading}"
+                                               Text="Quest Aliases" />
+                                </DockPanel>
+                                <DataGrid x:Name="QuestAliasesDataGrid"
+                                          MinHeight="120"
+                                          MaxHeight="220"
+                                          AutoGenerateColumns="False"
+                                          CanUserAddRows="False"
+                                          IsReadOnly="True"
+                                          SelectionChanged="QuestAliasesDataGrid_SelectionChanged"
+                                          SelectionMode="Single">
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn Width="2*"
+                                                            Binding="{Binding AliasName}"
+                                                            Header="Alias" />
+                                        <DataGridTextColumn Width="*"
+                                                            Binding="{Binding TargetKind}"
+                                                            Header="Target" />
+                                        <DataGridTextColumn Width="2*"
+                                                            Binding="{Binding BindingSummary}"
+                                                            Header="Binding" />
+                                    </DataGrid.Columns>
+                                </DataGrid>
+
+                                <Border x:Name="QuestAliasInspector"
+                                        Margin="0,6,0,0"
+                                        Padding="8"
+                                        BorderBrush="{DynamicResource Brush.Border}"
+                                        BorderThickness="1"
+                                        Visibility="Collapsed">
+                                    <TabControl>
+                                        <TabItem Header="Details">
+                                            <StackPanel Margin="8">
+                                                <TextBlock Style="{StaticResource Text.Caption}"
+                                                           Text="Alias name" />
+                                                <TextBlock Style="{StaticResource Text.Body}"
+                                                           Text="{Binding AliasName}" />
+                                                <TextBlock Style="{StaticResource Text.Caption}"
+                                                           Text="Target kind" />
+                                                <TextBlock Style="{StaticResource Text.Body}"
+                                                           Text="{Binding TargetKind}" />
+                                                <TextBlock Style="{StaticResource Text.Caption}"
+                                                           Text="Narrative role" />
+                                                <TextBlock Style="{StaticResource Text.Body}"
+                                                           Text="{Binding NarrativeRole}" />
+                                                <TextBlock Style="{StaticResource Text.Caption}"
+                                                           Text="Purposes" />
+                                                <TextBlock Style="{StaticResource Text.Body}"
+                                                           Text="{Binding Purposes}"
+                                                           TextWrapping="Wrap" />
+                                                <TextBlock Style="{StaticResource Text.Caption}"
+                                                           Text="Binding" />
+                                                <TextBlock Style="{StaticResource Text.Body}"
+                                                           Text="{Binding BindingSummary}"
+                                                           TextWrapping="Wrap" />
+                                            </StackPanel>
+                                        </TabItem>
+                                        <TabItem Header="Draft">
+                                            <StackPanel Margin="8">
+                                                <TextBlock Style="{StaticResource Text.Caption}"
+                                                           Text="{Binding OwnershipLabel}" />
+                                                <TextBlock Style="{StaticResource Text.Caption}"
+                                                           Text="Alias name" />
+                                                <TextBox Text="{Binding AliasName, UpdateSourceTrigger=LostFocus}"
+                                                         IsEnabled="{Binding CanEdit}" />
+                                                <TextBlock Style="{StaticResource Text.Caption}"
+                                                           Text="Binding intent" />
+                                                <ComboBox ItemsSource="{Binding BindingIntents}"
+                                                          SelectedItem="{Binding BindingIntent}"
+                                                          IsEnabled="{Binding CanEdit}" />
+                                                <TextBlock Style="{StaticResource Text.Caption}"
+                                                           Text="Primary narrative role" />
+                                                <ComboBox ItemsSource="{Binding RoleOptions}"
+                                                          DisplayMemberPath="DisplayName"
+                                                          SelectedItem="{Binding SelectedRole}"
+                                                          IsEnabled="{Binding CanEdit}" />
+                                                <TextBlock Style="{StaticResource Text.Caption}"
+                                                           Text="Purposes" />
+                                                <ItemsControl ItemsSource="{Binding PurposeOptions}">
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate>
+                                                            <CheckBox Content="{Binding DisplayName}"
+                                                                      IsChecked="{Binding IsSelected}"
+                                                                      IsEnabled="{Binding DataContext.CanEdit, RelativeSource={RelativeSource AncestorType=Border}}" />
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                            </StackPanel>
+                                        </TabItem>
+                                        <TabItem Header="Source">
+                                            <TextBlock Margin="8"
+                                                       Style="{StaticResource Text.Body}"
+                                                       Text="{Binding SourceSummary}"
+                                                       TextWrapping="Wrap" />
+                                        </TabItem>
+                                    </TabControl>
+                                </Border>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </TabItem>
+
+                    <TabItem x:Name="QuestIntentTab" Header="Quest Intent">
+                        <local:QuestIntentView x:Name="QuestIntentPanel" />
+                    </TabItem>
+
+                    <TabItem x:Name="QuestProgressTab" Header="Quest Progress">
+                        <local:QuestProgressView x:Name="QuestProgressPanel"
+                                                 TopologyNavigationRequested="QuestProgressPanel_TopologyNavigationRequested" />
+                    </TabItem>
+
+                    <TabItem x:Name="TopologyTab" Header="Topology">
+                        <Grid x:Name="TopologyPanel"
+                              Margin="{DynamicResource SpacingInset.Medium}">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="2*" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <TextBlock x:Name="TopologyScopeText"
+                                       Margin="0,0,0,8"
+                                       Style="{StaticResource Text.Caption}" />
+                            <TreeView x:Name="TopologyTree"
+                                      Grid.Row="1"
+                                      MinHeight="140"
+                                      SelectedItemChanged="TopologyTree_SelectedItemChanged">
+                                <TreeView.Resources>
+                                    <HierarchicalDataTemplate DataType="{x:Type local:TopologyTreeNode}"
+                                                              ItemsSource="{Binding Children}">
+                                        <StackPanel Orientation="Horizontal">
+                                            <Path Width="14"
+                                                  Height="14"
+                                                  Margin="0,0,6,0"
+                                                  Data="{Binding IconGeometry}"
+                                                  Fill="{Binding CategoryBrush}"
+                                                  Stretch="Uniform" />
+                                            <TextBlock Text="{Binding Label}" />
+                                        </StackPanel>
+                                    </HierarchicalDataTemplate>
+                                </TreeView.Resources>
+                            </TreeView>
+                            <TextBlock Grid.Row="2"
+                                       Style="{StaticResource Text.SectionHeading}"
+                                       Text="Relationships" />
+                            <DataGrid x:Name="TopologyRelationshipGrid"
+                                      Grid.Row="3"
+                                      MinHeight="120"
+                                      AutoGenerateColumns="False"
+                                      CanUserAddRows="False"
+                                      IsReadOnly="True">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Width="*"
+                                                        Binding="{Binding Source}"
+                                                        Header="Source" />
+                                    <DataGridTextColumn Width="Auto"
+                                                        Binding="{Binding Kind}"
+                                                        Header="Kind" />
+                                    <DataGridTextColumn Width="*"
+                                                        Binding="{Binding Target}"
+                                                        Header="Target" />
+                                </DataGrid.Columns>
+                            </DataGrid>
+                            <Expander x:Name="TopologyElementInspector"
+                                      Grid.Row="4"
+                                      Margin="0,8,0,0"
+                                      Header="Selected topology element">
+                                <ScrollViewer Margin="0,6,0,0"
+                                              MaxHeight="260"
+                                              HorizontalScrollBarVisibility="Disabled"
+                                              VerticalScrollBarVisibility="Auto">
+                                    <Grid Margin="0,0,4,0">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="8" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel>
+                                            <TextBlock FontWeight="SemiBold"
+                                                       Text="{Binding Element.DisplayLabel}" />
+                                            <TextBlock Style="{StaticResource Text.Caption}"
+                                                       Text="{Binding Element.Kind}" />
+                                            <TextBlock Style="{StaticResource Text.Caption}"
+                                                       Text="{Binding Element.SourceIdentifier}" />
+                                            <ItemsControl Margin="0,6,0,0"
+                                                          ItemsSource="{Binding Element.Metadata}">
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <TextBlock TextWrapping="Wrap">
+                                                            <Run FontWeight="SemiBold"
+                                                                 Text="{Binding Key, Mode=OneWay}" />
+                                                            <Run Text=": " />
+                                                            <Run Text="{Binding Value, Mode=OneWay}" />
+                                                        </TextBlock>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2">
+                                            <TextBlock FontWeight="SemiBold"
+                                                       Text="Incoming / Outgoing" />
+                                            <ItemsControl ItemsSource="{Binding Incoming}" />
+                                            <ItemsControl ItemsSource="{Binding Outgoing}" />
+                                        </StackPanel>
+                                    </Grid>
+                                </ScrollViewer>
+                            </Expander>
+                        </Grid>
+                    </TabItem>
+
+                    <TabItem x:Name="DialogueAuditTab"
+                             Header="Dialogue Audit">
+                        <Grid Margin="{DynamicResource SpacingInset.Medium}">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+                            <TextBlock x:Name="DialogueAuditSummaryText"
+                                       Margin="0,0,0,8"
+                                       Style="{StaticResource Text.Caption}" />
+                            <TabControl Grid.Row="1">
+                                <TabItem x:Name="TopicInfoTab" Header="Topic Info">
+                                    <Grid Margin="6">
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="2*" />
+                                            <RowDefinition Height="5" />
+                                            <RowDefinition Height="*" />
+                                        </Grid.RowDefinitions>
+                                        <DataGrid x:Name="DialogueAuditInfoGrid"
+                                                  AutoGenerateColumns="False"
+                                                  CanUserAddRows="False"
+                                                  IsReadOnly="True"
+                                                  SelectionMode="Single"
+                                                  SelectionChanged="DialogueAuditInfoGrid_SelectionChanged">
+                                            <DataGrid.Columns>
+                                                <DataGridTextColumn Width="*" Binding="{Binding EditorId}" Header="INFO" />
+                                                <DataGridTextColumn Width="*" Binding="{Binding TopicEditorId}" Header="DIAL" />
+                                                <DataGridTextColumn Width="Auto" Binding="{Binding DialLocalOrder}" Header="Order" />
+                                                <DataGridTextColumn Width="*" Binding="{Binding Prompt}" Header="Prompt" />
+                                                <DataGridTextColumn Width="*" Binding="{Binding BehaviorFlagsDisplay}" Header="Behavior" />
+                                                <DataGridTextColumn Width="Auto" Binding="{Binding GraphInclusion}" Header="Graph status" />
+                                                <DataGridTextColumn Width="Auto" Binding="{Binding SpeakerEvidence}" Header="Speaker evidence" />
+                                                <DataGridTextColumn Width="Auto" Binding="{Binding LocalizationStatus}" Header="Text" />
+                                                <DataGridTextColumn Width="Auto" Binding="{Binding CompletenessStatus}" Header="Completeness" />
+                                            </DataGrid.Columns>
+                                        </DataGrid>
+                                        <GridSplitter Grid.Row="1"
+                                                      HorizontalAlignment="Stretch"
+                                                      ResizeDirection="Rows" />
+                                        <Border Grid.Row="2"
+                                                Padding="8"
+                                                Style="{StaticResource Panel.Border}">
+                                            <ScrollViewer VerticalScrollBarVisibility="Auto"
+                                                          HorizontalScrollBarVisibility="Disabled">
+                                                <StackPanel DataContext="{Binding SelectedItem, ElementName=DialogueAuditInfoGrid}">
+                                                    <TextBlock Style="{StaticResource Text.SectionHeading}"
+                                                               Text="Selected Topic Info" />
+                                                    <TextBlock Style="{StaticResource Text.Body}" Text="{Binding SourceIdentity}" />
+                                                    <TextBlock Style="{StaticResource Text.Caption}" Text="{Binding GraphInclusionReason}" TextWrapping="Wrap" />
+                                                    <WrapPanel Margin="0,6,0,0">
+                                                        <Button x:Name="TopicInfoShowGraphButton"
+                                                                Margin="0,0,6,4"
+                                                                Click="TopicInfoShowGraph_Click"
+                                                                Content="Show in Narrative Graph"
+                                                                local:ButtonIcon.Brush="{DynamicResource Brush.Category.Dialogue}"
+                                                                local:ButtonIcon.Geometry="{StaticResource Icon.DialogueEntry}" />
+                                                        <Button x:Name="TopicInfoShowTopologyButton"
+                                                                Margin="0,0,6,4"
+                                                                Click="TopicInfoShowTopology_Click"
+                                                                Content="Show in Topology"
+                                                                local:ButtonIcon.Brush="{DynamicResource Brush.Category.Condition}"
+                                                                local:ButtonIcon.Geometry="{StaticResource Icon.Link}" />
+                                                        <Button x:Name="TopicInfoShowScriptMapButton"
+                                                                Margin="0,0,0,4"
+                                                                Click="TopicInfoShowScriptMap_Click"
+                                                                Content="Show in Script Map"
+                                                                local:ButtonIcon.Brush="{DynamicResource Brush.Category.Script}"
+                                                                local:ButtonIcon.Geometry="{StaticResource Icon.Script}" />
+                                                    </WrapPanel>
+                                                    <TextBlock Margin="0,6,0,0" FontWeight="SemiBold" Text="Ownership" />
+                                                    <ItemsControl ItemsSource="{Binding Ownership}" />
+                                                    <TextBlock Style="{StaticResource Text.Body}" Text="{Binding TopicCategory, StringFormat=Category: {0}}" />
+                                                    <TextBlock Style="{StaticResource Text.Body}" Text="{Binding TopicSubtype, StringFormat=Subtype: {0}}" />
+                                                    <TextBlock Style="{StaticResource Text.Body}" Text="{Binding QuestIdentity, StringFormat=Quest: {0}, TargetNullValue=Quest: none}" />
+                                                    <TextBlock Style="{StaticResource Text.Body}" Text="{Binding BranchIdentity, StringFormat=Branch: {0}, TargetNullValue=Branch: none}" />
+                                                    <TextBlock Margin="0,6,0,0" FontWeight="SemiBold" Text="Player-facing text" />
+                                                    <TextBlock Style="{StaticResource Text.Caption}" Text="DIAL Topic Text" />
+                                                    <TextBlock Text="{Binding TopicText, TargetNullValue=[Absent]}" TextWrapping="Wrap" />
+                                                    <TextBlock Style="{StaticResource Text.Caption}" Text="{Binding TopicTextLocalizationState, StringFormat=Localization: {0}}" />
+                                                    <TextBlock Margin="0,4,0,0" Style="{StaticResource Text.Caption}" Text="INFO Prompt / Override" />
+                                                    <TextBlock Text="{Binding Prompt, TargetNullValue=[Absent]}" TextWrapping="Wrap" />
+                                                    <TextBlock Style="{StaticResource Text.Caption}" Text="{Binding PromptLocalizationState, StringFormat=Localization: {0}}" />
+                                                    <TextBlock Margin="0,6,0,0" FontWeight="SemiBold" Text="Behavior and recurrence" />
+                                                    <TextBlock Style="{StaticResource Text.Body}" Text="{Binding BehaviorFlagsDisplay, StringFormat=INFO flags: {0}}" />
+                                                    <TextBlock Style="{StaticResource Text.Body}" Text="{Binding ResetHours, StringFormat=Reset hours: {0:G}, TargetNullValue=Reset hours: not specified}" />
+                                                    <TextBlock Style="{StaticResource Text.Body}" Text="{Binding FavorLevel, StringFormat=Favor level: {0}, TargetNullValue=Favor level: not specified}" />
+                                                    <TextBlock Style="{StaticResource Text.Body}" Text="{Binding MajorFlags, StringFormat=Major flags: {0}}" />
+                                                    <TextBlock Style="{StaticResource Text.Body}" Text="{Binding IsDeleted, StringFormat=Deleted: {0}}" />
+                                                    <TextBlock Margin="0,6,0,0" FontWeight="SemiBold" Text="Ordering and continuation" />
+                                                    <TextBlock Style="{StaticResource Text.Body}" Text="{Binding PreviousInfoIdentity, StringFormat=Previous INFO: {0}, TargetNullValue=Previous INFO: none}" />
+                                                    <TextBlock Style="{StaticResource Text.Body}" Text="{Binding PredecessorStatus, StringFormat=Predecessor evidence: {0}}" />
+                                                    <TextBlock Style="{StaticResource Text.Body}" Text="{Binding SharedResponseDataIdentity, StringFormat=Shared response source: {0}, TargetNullValue=Shared response source: none}" />
+                                                    <TextBlock Style="{StaticResource Text.Body}" Text="Outgoing topics are preserved as an unordered continuation set." />
+                                                    <ItemsControl ItemsSource="{Binding TopicContinuations}">
+                                                        <ItemsControl.ItemTemplate>
+                                                            <DataTemplate>
+                                                                <TextBlock TextWrapping="Wrap">
+                                                                    <Run FontWeight="SemiBold" Text="{Binding RelationshipKind, Mode=OneWay}" />
+                                                                    <Run Text=": " />
+                                                                    <Run Text="{Binding TargetIdentity, Mode=OneWay}" />
+                                                                </TextBlock>
+                                                            </DataTemplate>
+                                                        </ItemsControl.ItemTemplate>
+                                                    </ItemsControl>
+                                                    <TextBlock Margin="0,6,0,0" FontWeight="SemiBold" Text="Speaker and conditions" />
+                                                    <TextBlock Style="{StaticResource Text.Body}" Text="{Binding SpeakerDisplay, StringFormat=Speaker: {0}, TargetNullValue=Speaker: no resolved identity}" />
+                                                    <TextBlock Style="{StaticResource Text.Body}" Text="{Binding SpeakerEvidence, StringFormat=Evidence: {0}}" />
+                                                    <TextBlock Style="{StaticResource Text.Body}" Text="{Binding ConditionGroupState, StringFormat=Conditions: {0}}" />
+                                                    <TextBlock Style="{StaticResource Text.Body}" Text="{Binding IsGoodbye, StringFormat=Goodbye flag: {0}}" />
+                                                    <TextBlock Style="{StaticResource Text.Body}" Text="{Binding TerminalStatus}" TextWrapping="Wrap" />
+                                                    <TextBlock Margin="0,6,0,0" FontWeight="SemiBold" Text="Audio and presentation" />
+                                                    <TextBlock Style="{StaticResource Text.Body}" Text="{Binding AudioOutputOverride.DisplayLabel, StringFormat=Audio output: {0}, TargetNullValue=Audio output: none}" />
+                                                    <TextBlock Style="{StaticResource Text.Caption}" Text="{Binding AudioOutputOverride.RawIdentity, StringFormat=Raw identity: {0}}" />
+                                                    <TextBlock Margin="0,6,0,0" FontWeight="SemiBold" Text="Ordered response lines" />
+                                                    <ItemsControl ItemsSource="{Binding ResponseLines}">
+                                                        <ItemsControl.ItemTemplate>
+                                                            <DataTemplate>
+                                                                <Expander Margin="0,2,0,0"
+                                                                          IsExpanded="True">
+                                                                    <Expander.Header>
+                                                                        <TextBlock TextWrapping="Wrap">
+                                                                            <Run FontWeight="SemiBold" Text="{Binding SourceOrder, Mode=OneWay, StringFormat=Line {0}: }" />
+                                                                            <Run Text="{Binding Text, Mode=OneWay, TargetNullValue=[Unresolved localized text]}" />
+                                                                            <Run Text="{Binding LocalizationState, Mode=OneWay, StringFormat=  [{0}]}" />
+                                                                        </TextBlock>
+                                                                    </Expander.Header>
+                                                                    <StackPanel Margin="12,2,0,4">
+                                                                        <TextBlock Text="{Binding ResponseNumber, StringFormat=Response number: {0}}" />
+                                                                        <TextBlock Text="{Binding Emotion, StringFormat=Emotion: {0}}" />
+                                                                        <TextBlock Text="{Binding EmotionValue, StringFormat=Emotion value: {0}}" />
+                                                                        <TextBlock Text="{Binding Flags, StringFormat=Flags: {0}}" />
+                                                                        <TextBlock Text="{Binding Sound.DisplayLabel, StringFormat=Sound: {0}, TargetNullValue=Sound: none}" />
+                                                                        <TextBlock Text="{Binding Sound.RawIdentity, StringFormat=Sound identity: {0}}" />
+                                                                        <TextBlock Text="{Binding SpeakerIdleAnimation.DisplayLabel, StringFormat=Speaker idle: {0}, TargetNullValue=Speaker idle: none}" />
+                                                                        <TextBlock Text="{Binding ListenerIdleAnimation.DisplayLabel, StringFormat=Listener idle: {0}, TargetNullValue=Listener idle: none}" />
+                                                                        <TextBlock Text="{Binding ScriptNotes, StringFormat=Script notes: {0}, TargetNullValue=Script notes: none}" TextWrapping="Wrap" />
+                                                                        <TextBlock Text="{Binding Edits, StringFormat=Edits: {0}, TargetNullValue=Edits: none}" TextWrapping="Wrap" />
+                                                                    </StackPanel>
+                                                                </Expander>
+                                                            </DataTemplate>
+                                                        </ItemsControl.ItemTemplate>
+                                                    </ItemsControl>
+                                                    <TextBlock Margin="0,6,0,0" FontWeight="SemiBold" Text="Scripts and fragments" />
+                                                    <TextBlock Style="{StaticResource Text.Body}" Text="{Binding VmadEvidence.Summary}" TextWrapping="Wrap" />
+                                                    <ItemsControl ItemsSource="{Binding VmadEvidence.Scripts}">
+                                                        <ItemsControl.ItemTemplate>
+                                                            <DataTemplate>
+                                                                <Expander Margin="0,2,0,0" Header="{Binding Name}">
+                                                                    <ItemsControl ItemsSource="{Binding Properties}">
+                                                                        <ItemsControl.ItemTemplate>
+                                                                            <DataTemplate>
+                                                                                <TextBlock TextWrapping="Wrap">
+                                                                                    <Run FontWeight="SemiBold" Text="{Binding Name}" />
+                                                                                    <Run Text=" = " />
+                                                                                    <Run Text="{Binding ValueDisplay}" />
+                                                                                    <Run Text="  [" />
+                                                                                    <Run Text="{Binding ValueKind}" />
+                                                                                    <Run Text="]" />
+                                                                                </TextBlock>
+                                                                            </DataTemplate>
+                                                                        </ItemsControl.ItemTemplate>
+                                                                    </ItemsControl>
+                                                                </Expander>
+                                                            </DataTemplate>
+                                                        </ItemsControl.ItemTemplate>
+                                                    </ItemsControl>
+                                                    <ItemsControl ItemsSource="{Binding VmadEvidence.Fragments}">
+                                                        <ItemsControl.ItemTemplate>
+                                                            <DataTemplate>
+                                                                <TextBlock TextWrapping="Wrap">
+                                                                    <Run FontWeight="SemiBold" Text="{Binding Slot}" />
+                                                                    <Run Text=": " />
+                                                                    <Run Text="{Binding ScriptName, TargetNullValue=[No script name]}" />
+                                                                    <Run Text="." />
+                                                                    <Run Text="{Binding FragmentName, TargetNullValue=[No fragment name]}" />
+                                                                </TextBlock>
+                                                            </DataTemplate>
+                                                        </ItemsControl.ItemTemplate>
+                                                    </ItemsControl>
+                                                    <TextBlock Margin="0,6,0,0" FontWeight="SemiBold" Text="Raw and uninterpreted evidence" />
+                                                    <TextBlock Text="{Binding HasRawData, StringFormat=Raw DATA present: {0}}" />
+                                                    <TextBlock Text="{Binding UninterpretedDataCount, StringFormat=Uninterpreted subrecords: {0}}" />
+                                                    <TextBlock Margin="0,6,0,0" FontWeight="SemiBold" Text="Completeness by dimension" />
+                                                    <UniformGrid Columns="2">
+                                                        <TextBlock Text="{Binding Completeness.Ownership, StringFormat=Ownership: {0}}" />
+                                                        <TextBlock Text="{Binding Completeness.Ordering, StringFormat=Ordering: {0}}" />
+                                                        <TextBlock Text="{Binding Completeness.Prompt, StringFormat=Prompt: {0}}" />
+                                                        <TextBlock Text="{Binding Completeness.Responses, StringFormat=Responses: {0}}" />
+                                                        <TextBlock Text="{Binding Completeness.Speaker, StringFormat=Speaker: {0}}" />
+                                                        <TextBlock Text="{Binding Completeness.Conditions, StringFormat=Conditions: {0}}" />
+                                                        <TextBlock Text="{Binding Completeness.Continuations, StringFormat=Continuations: {0}}" />
+                                                        <TextBlock Text="{Binding Completeness.SharedResponseData, StringFormat=Shared data: {0}}" />
+                                                        <TextBlock Text="{Binding Completeness.ReferencedIdentities, StringFormat=References: {0}}" />
+                                                        <TextBlock Text="{Binding Completeness.Vmad, StringFormat=VMAD: {0}}" />
+                                                    </UniformGrid>
+                                                    <TextBlock Margin="0,6,0,0" FontWeight="SemiBold" Text="Diagnostics" />
+                                                    <ItemsControl ItemsSource="{Binding Diagnostics}">
+                                                        <ItemsControl.ItemTemplate>
+                                                            <DataTemplate>
+                                                                <TextBlock Foreground="{DynamicResource Brush.DiagnosticWarning}"
+                                                                           Text="{Binding Message}"
+                                                                           TextWrapping="Wrap" />
+                                                            </DataTemplate>
+                                                        </ItemsControl.ItemTemplate>
+                                                    </ItemsControl>
+                                                </StackPanel>
+                                            </ScrollViewer>
+                                        </Border>
+                                    </Grid>
+                                </TabItem>
+                                <TabItem Header="Scenes">
+                                    <Grid Margin="6">
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="2*" />
+                                            <RowDefinition Height="5" />
+                                            <RowDefinition Height="*" />
+                                        </Grid.RowDefinitions>
+                                        <DataGrid x:Name="DialogueAuditSceneGrid"
+                                                  AutoGenerateColumns="False"
+                                                  CanUserAddRows="False"
+                                                  IsReadOnly="True"
+                                                  SelectionMode="Single">
+                                            <DataGrid.Columns>
+                                                <DataGridTextColumn Width="*" Binding="{Binding EditorId}" Header="Scene" />
+                                                <DataGridTextColumn Width="*" Binding="{Binding QuestIdentity}" Header="Quest" />
+                                                <DataGridTextColumn Width="Auto" Binding="{Binding Phases.Count}" Header="Phases" />
+                                                <DataGridTextColumn Width="Auto" Binding="{Binding Actions.Count}" Header="Actions" />
+                                                <DataGridTextColumn Width="Auto" Binding="{Binding SpatialSetupState}" Header="Spatial setup" />
+                                                <DataGridTextColumn Width="Auto" Binding="{Binding CompletenessStatus}" Header="Completeness" />
+                                            </DataGrid.Columns>
+                                        </DataGrid>
+                                        <GridSplitter Grid.Row="1"
+                                                      HorizontalAlignment="Stretch"
+                                                      ResizeDirection="Rows" />
+                                        <Border Grid.Row="2"
+                                                Padding="8"
+                                                Style="{StaticResource Panel.Border}">
+                                            <ScrollViewer VerticalScrollBarVisibility="Auto"
+                                                          HorizontalScrollBarVisibility="Disabled">
+                                                <StackPanel DataContext="{Binding SelectedItem, ElementName=DialogueAuditSceneGrid}">
+                                                    <TextBlock Style="{StaticResource Text.SectionHeading}" Text="Selected Scene" />
+                                                    <TextBlock Style="{StaticResource Text.Body}" Text="{Binding SourceIdentity}" />
+                                                    <TextBlock Style="{StaticResource Text.Body}" Text="{Binding Flags, StringFormat=Flags: {0}}" />
+                                                    <TextBlock Style="{StaticResource Text.Body}" Text="{Binding ActorAliasIds.Count, StringFormat=Participating aliases: {0}}" />
+                                                    <TextBlock Style="{StaticResource Text.Body}" Text="{Binding StartConditionCount, StringFormat=Scene conditions: {0}}" />
+                                                    <TextBlock Style="{StaticResource Text.Body}" Text="{Binding HasVirtualMachineAdapter, StringFormat=VMAD present: {0}}" />
+                                                    <TextBlock Margin="0,6,0,0" FontWeight="SemiBold" Text="Spatial/package evidence" />
+                                                    <ItemsControl ItemsSource="{Binding SpatialSetupEvidence}" />
+                                                    <TextBlock Margin="0,6,0,0" FontWeight="SemiBold" Text="Phases" />
+                                                    <ItemsControl ItemsSource="{Binding Phases}">
+                                                        <ItemsControl.ItemTemplate>
+                                                            <DataTemplate>
+                                                                <TextBlock TextWrapping="Wrap">
+                                                                    <Run FontWeight="SemiBold" Text="{Binding DisplayLabel, Mode=OneWay}" />
+                                                                    <Run Text="{Binding StartConditionCount, Mode=OneWay, StringFormat=  Start conditions: {0}}" />
+                                                                    <Run Text="{Binding CompletionConditionCount, Mode=OneWay, StringFormat=  Completion conditions: {0}}" />
+                                                                </TextBlock>
+                                                            </DataTemplate>
+                                                        </ItemsControl.ItemTemplate>
+                                                    </ItemsControl>
+                                                    <TextBlock Margin="0,6,0,0" FontWeight="SemiBold" Text="Actions in source order" />
+                                                    <ItemsControl ItemsSource="{Binding Actions}">
+                                                        <ItemsControl.ItemTemplate>
+                                                            <DataTemplate>
+                                                                <TextBlock TextWrapping="Wrap">
+                                                                    <Run Text="{Binding SourceOrder, Mode=OneWay, StringFormat={}{0}. }" />
+                                                                    <Run FontWeight="SemiBold" Text="{Binding DisplayLabel, Mode=OneWay}" />
+                                                                    <Run Text="{Binding ActionType, Mode=OneWay, StringFormat=  [{0}]}" />
+                                                                    <Run Text="{Binding ActorAliasId, Mode=OneWay, StringFormat=  Alias {0}}" />
+                                                                    <Run Text="{Binding TopicIdentity, Mode=OneWay, StringFormat=  Topic {0}}" />
+                                                                    <Run Text="{Binding PackageSummary, Mode=OneWay, StringFormat=  Packages: {0}}" />
+                                                                </TextBlock>
+                                                            </DataTemplate>
+                                                        </ItemsControl.ItemTemplate>
+                                                    </ItemsControl>
+                                                    <TextBlock Margin="0,6,0,0" FontWeight="SemiBold" Text="Known quest-stage evidence" />
+                                                    <ItemsControl ItemsSource="{Binding StageRelationshipEvidence}" />
+                                                    <TextBlock Margin="0,6,0,0" FontWeight="SemiBold" Text="Scripts and fragments" />
+                                                    <ItemsControl ItemsSource="{Binding ScriptOrFragmentNames}" />
+                                                    <TextBlock Margin="0,8,0,0"
+                                                               Foreground="{DynamicResource Brush.DiagnosticWarning}"
+                                                               Text="{Binding AuthoringGuidance}"
+                                                               TextWrapping="Wrap" />
+                                                    <ItemsControl Margin="0,6,0,0" ItemsSource="{Binding Diagnostics}">
+                                                        <ItemsControl.ItemTemplate>
+                                                            <DataTemplate>
+                                                                <TextBlock Foreground="{DynamicResource Brush.DiagnosticWarning}"
+                                                                           Text="{Binding Message}"
+                                                                           TextWrapping="Wrap" />
+                                                            </DataTemplate>
+                                                        </ItemsControl.ItemTemplate>
+                                                    </ItemsControl>
+                                                </StackPanel>
+                                            </ScrollViewer>
+                                        </Border>
+                                    </Grid>
+                                </TabItem>
+                            </TabControl>
+                        </Grid>
+                    </TabItem>
+
+                    <TabItem x:Name="NarrativeGraphTab"
+                             Header="Narrative Graph">
+                        <Grid x:Name="NarrativeGraphPanel"
+                              Margin="{DynamicResource SpacingInset.Small}">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+                            
+                            <StackPanel Margin="4,0,4,8">
+                                <WrapPanel>
+                                    <TextBlock Margin="0,0,8,4"
+                                               VerticalAlignment="Center"
+                                               Style="{StaticResource Text.Caption}"
+                                               Text="Mode" />
+                                    <Button x:Name="NarrativeGraphViewModeButton"
+                                            Margin="0,0,4,4"
+                                            Click="EnterViewMode_Click"
+                                            local:ButtonIcon.Brush="{DynamicResource Brush.Category.Dialogue}"
+                                            local:ButtonIcon.Geometry="{StaticResource Icon.Eye}"
+                                            Content="View"
+                                                Style="{StaticResource NarrativeGraphViewModeButtonStyle}">
+                                        
+                                    </Button>
+                                    <Button x:Name="NarrativeGraphEditModeButton"
+                                            Margin="0,0,12,4"
+                                            Click="EnterEditMode_Click"
+                                            local:ButtonIcon.Brush="{DynamicResource Brush.Category.Alias}"
+                                            local:ButtonIcon.Geometry="{StaticResource Icon.Edit}"
+                                            ToolTip="Edit Mode creates a Workbench draft. The source plugin remains unchanged."
+                                            Content="Edit"
+                                                Style="{StaticResource NarrativeGraphEditModeButtonStyle}">
+                                        
+                                    </Button>
+                                    <Button x:Name="UndoGraphActionButton"
+                                            Margin="0,0,4,4"
+                                            Click="UndoDraft_Click"
+                                            IsEnabled="{Binding CanUndo}"
+                                            ToolTip="{Binding UndoActionToolTip}"
+                                            local:ButtonIcon.Geometry="{StaticResource Icon.Undo}"
+                                            Content="{Binding UndoActionLabel}" />
+                                    <Button x:Name="RedoGraphActionButton"
+                                            Margin="0,0,12,4"
+                                            Click="RedoDraft_Click"
+                                            IsEnabled="{Binding CanRedo}"
+                                            ToolTip="{Binding RedoActionToolTip}"
+                                            local:ButtonIcon.Geometry="{StaticResource Icon.Redo}"
+                                            Content="{Binding RedoActionLabel}" />
+                                    <StackPanel Orientation="Horizontal"
+                                        Style="{StaticResource NarrativeGraphEditActionsStyle}">
+                                        
+                                        <TextBlock Margin="0,0,10,4"
+                                                   Padding="6,3"
+                                                   VerticalAlignment="Center"
+                                                   FontWeight="Bold"
+                                                   Foreground="{DynamicResource Brush.PrimaryText}"
+                                                   Text="EDIT MODE"
+                                                   ToolTip="Edit Mode creates a Workbench draft. The source plugin remains unchanged." />
+                                        <Button Margin="0,0,8,4"
+                                                 Click="ValidateDraft_Click"
+                                                 ToolTip="Validate the current authoring document"
+                                                 local:ButtonIcon.Brush="{DynamicResource Brush.Category.Quest}"
+                                                 local:ButtonIcon.Geometry="{StaticResource Icon.Apply}"
+                                                 Content="Validate" />
+                                        <Button Margin="0,0,4,4"
+                                                 Click="SaveDraft_Click"
+                                                 ToolTip="Save this Workbench draft as a verified .nwdraft file"
+                                                 local:ButtonIcon.Brush="{DynamicResource Brush.Category.Dialogue}"
+                                                 local:ButtonIcon.Geometry="{StaticResource Icon.Save}"
+                                                 Content="Save Draft" />
+                                        <Button Margin="0,0,8,4"
+                                                Click="DiscardDraft_Click"
+                                                 IsEnabled="{Binding IsAuthoringDocumentDirty}"
+                                                 ToolTip="Restore the last saved or source-derived draft layout"
+                                                 local:ButtonIcon.Brush="{DynamicResource Brush.DiagnosticWarning}"
+                                                 local:ButtonIcon.Geometry="{StaticResource Icon.Refresh}"
+                                                 Content="Discard Draft" />
+                                        <TextBlock Margin="0,0,0,4"
+                                                   VerticalAlignment="Center"
+                                                   Style="{StaticResource Text.Caption}"
+                                                   Text="{Binding AuthoringDirtyState}" />
+                                    </StackPanel>
+                                </WrapPanel>
+                                <WrapPanel
+                                    Style="{StaticResource NarrativeGraphCreationToolsStyle}">
+                                    
+                                    <TextBlock Margin="0,0,8,4"
+                                               VerticalAlignment="Center"
+                                               Style="{StaticResource Text.Caption}"
+                                               Text="Create" />
+                                    <Button Margin="0,0,8,4"
+                                            Click="OpenNarrativeFlowEditor_Click"
+                                            Content="Conversations..."
+                                            ToolTip="Edit conversation placement, availability, satisfaction, and narrative effects" />
+                                    <Button Margin="0,0,8,4"
+                                            Click="OpenGuidedNarrativeFlow_Click"
+                                            Content="Guided Flow..."
+                                            ToolTip="Create a draft-owned conversation through story-first guided questions" />
+                                    <Button Margin="0,0,4,4" Tag="DialogueEntry" Click="SelectCreationTool_Click" Content="Entry" ToolTip="Place a Dialogue Entry node" local:ButtonIcon.Brush="{DynamicResource Brush.Category.Dialogue}" local:ButtonIcon.Geometry="{StaticResource Icon.DialogueEntry}" />
+                                    <Button Margin="0,0,4,4" Tag="NpcResponse" Click="SelectCreationTool_Click" Content="NPC Response" ToolTip="Place an NPC Response node" local:ButtonIcon.Brush="{DynamicResource Brush.Category.Dialogue}" local:ButtonIcon.Geometry="{StaticResource Icon.NpcResponse}" />
+                                    <Button Margin="0,0,4,4" Tag="DialogueMenu" Click="SelectCreationTool_Click" Content="Choice Menu" ToolTip="Place a dialogue choice menu. Add and order its choices in Conversations." local:ButtonIcon.Brush="{DynamicResource Brush.Category.Dialogue}" local:ButtonIcon.Geometry="{StaticResource Icon.PlayerChoice}" />
+                                    <Button Margin="0,0,4,4" Tag="PlayerChoice" Click="SelectCreationTool_Click" Content="Player Choice" ToolTip="Place a Player Choice node" local:ButtonIcon.Brush="{DynamicResource Brush.Category.Dialogue}" local:ButtonIcon.Geometry="{StaticResource Icon.PlayerChoice}" />
+                                    <Button Margin="0,0,4,4" Tag="Condition" Click="SelectCreationTool_Click" Content="Condition" ToolTip="Place a Condition node" local:ButtonIcon.Brush="{DynamicResource Brush.Category.Dialogue}" local:ButtonIcon.Geometry="{StaticResource Icon.Condition}" />
+                                    <Button Margin="0,0,8,4" Tag="Terminal" Click="SelectCreationTool_Click" Content="Terminal" ToolTip="Place a Terminal node" local:ButtonIcon.Geometry="{StaticResource Icon.Terminal}" />
+                                    <Button Margin="0,0,8,4" Click="CancelCreationTool_Click" Content="Select" ToolTip="Return to Select mode (Escape)" local:ButtonIcon.Geometry="{StaticResource Icon.Select}" />
+                                    <TextBlock Margin="0,0,8,4" VerticalAlignment="Center" FontWeight="SemiBold" Text="{Binding ActivePlacementLabel}" />
+                                    <Button Margin="0,0,4,4" IsEnabled="False" Content="Quest Stage" ToolTip="Unavailable until Authoring 3" local:ButtonIcon.Brush="{DynamicResource Brush.Category.Quest}" local:ButtonIcon.Geometry="{StaticResource Icon.QuestStage}" />
+                                    <Button Margin="0,0,4,4" IsEnabled="False" Content="Scene" ToolTip="Unavailable until Authoring 3" local:ButtonIcon.Brush="{DynamicResource Brush.Category.Scene}" local:ButtonIcon.Geometry="{StaticResource Icon.Scene}" />
+                                    <Button Margin="0,0,4,4" IsEnabled="False" Content="Script" ToolTip="Unavailable until Authoring 3" local:ButtonIcon.Brush="{DynamicResource Brush.Category.Script}" local:ButtonIcon.Geometry="{StaticResource Icon.Script}" />
+                                </WrapPanel>
+                                <WrapPanel>
+                                    <TextBlock Margin="0,0,8,0"
+                                               VerticalAlignment="Center"
+                                               Style="{StaticResource Text.Caption}"
+                                               Text="Navigate" />
+                                    <Button Margin="0,0,4,4"
+                                            Click="FitGraph_Click"
+                                             IsEnabled="{Binding CanFitGraph}"
+                                             ToolTip="Fit the complete graph in the viewport (F)"
+                                             local:ButtonIcon.Geometry="{StaticResource Icon.Fit}"
+                                             Content="Fit Graph" />
+                                    <Button Margin="0,0,4,4"
+                                            Click="CenterSelectedGraphNode_Click"
+                                             IsEnabled="{Binding CanCenterSelectedNode}"
+                                             ToolTip="Center the selected node (Home)"
+                                             local:ButtonIcon.Geometry="{StaticResource Icon.Center}"
+                                             Content="Center Selected" />
+                                    <Button Margin="0,0,4,4"
+                                            Click="ResetGraphZoom_Click"
+                                             IsEnabled="{Binding CanFitGraph}"
+                                             ToolTip="Reset graph zoom to 100% (0)"
+                                             local:ButtonIcon.Geometry="{StaticResource Icon.ResetZoom}"
+                                             Content="Reset Zoom" />
+                                    <TextBlock Margin="8,0,6,4"
+                                               VerticalAlignment="Center"
+                                               Style="{StaticResource Text.Caption}"
+                                               Text="Layout" />
+                                    <ComboBox x:Name="NarrativeGraphLayoutSelector"
+                                              Width="96"
+                                              Margin="0,0,4,4"
+                                              ItemsSource="{Binding LayoutModes}"
+                                              SelectedItem="{Binding SelectedLayoutMode, Mode=TwoWay}" />
+                                    <Button x:Name="ApplyNarrativeGraphLayoutButton"
+                                            Margin="0,0,8,4"
+                                            Click="ApplyNarrativeGraphLayout_Click"
+                                             IsEnabled="{Binding CanFitGraph}"
+                                             ToolTip="Apply the selected deterministic layout as one undoable action"
+                                             local:ButtonIcon.Brush="{DynamicResource Brush.Category.Dialogue}"
+                                             local:ButtonIcon.Geometry="{StaticResource Icon.Apply}"
+                                             Content="Re-layout" />
+                                    <Button Margin="0,0,4,4"
+                                            Click="FocusGraphEntries_Click"
+                                             IsEnabled="{Binding CanFocusEntryPoints}"
+                                             ToolTip="Focus dialogue entry points"
+                                             local:ButtonIcon.Brush="{DynamicResource Brush.Category.Dialogue}"
+                                             local:ButtonIcon.Geometry="{StaticResource Icon.DialogueEntry}"
+                                             Content="Focus Entry" />
+                                    <Button Margin="0,0,8,4"
+                                            Click="FocusGraphTerminals_Click"
+                                             IsEnabled="{Binding CanFocusTerminalNodes}"
+                                             ToolTip="Focus terminal nodes"
+                                             local:ButtonIcon.Geometry="{StaticResource Icon.Terminal}"
+                                             Content="Focus Terminal" />
+                                    <ToggleButton x:Name="MinimapToggleButton"
+                                                  Margin="0,0,4,4"
+                                                  Click="NarrativeGraphMinimap_Click"
+                                                   IsChecked="{Binding IsMinimapVisible, Mode=TwoWay}"
+                                                   ToolTip="Show or hide the interactive graph minimap"
+                                                   local:ButtonIcon.Brush="{DynamicResource Brush.Category.Dialogue}"
+                                                   local:ButtonIcon.Geometry="{StaticResource Icon.Minimap}"
+                                                   Content="Minimap" />
+                                    <ToggleButton x:Name="EnhancedGraphConnectionsToggleButton"
+                                                  Margin="0,0,4,4"
+                                                  Click="GraphConnectionStyle_Click"
+                                                  Content="Curved Lines"
+                                                  ToolTip="Toggle curved, outlined Narrative Graph connections. Dense overview uses lightweight lines." />
+                                    <ToggleButton Margin="0,0,4,4"
+                                                  IsChecked="{Binding ShowChoiceStacks, Mode=TwoWay}"
+                                                  Content="Choice Stacks"
+                                                  ToolTip="Show dialogue choices as ordered rows in their menu. Turn off to inspect the raw choice nodes." />
+                                    <ToggleButton Margin="0,0,4,4"
+                                                  IsChecked="{Binding IsChoicePreviewMode, Mode=OneWay}"
+                                                  Click="ChoicePreview_Click"
+                                                  Content="Preview Choices"
+                                                  ToolTip="{Binding ChoicePreviewStatus, TargetNullValue=Preview choice reuse behavior; configure Preview State for deterministic CTDA gates.}" />
+                                    <Button Margin="0,0,4,4"
+                                            Click="PreviewState_Click"
+                                            Content="Preview State..."
+                                            ToolTip="Supply transient hypothetical state for deterministic CTDA preview." />
+                                    <Button Margin="0,0,4,4"
+                                            Click="ResetChoicePreview_Click"
+                                            Content="Reset Preview"
+                                            ToolTip="Clear session-only visited choice state." />
+                                    <TextBlock Margin="4,0,4,4"
+                                               VerticalAlignment="Center"
+                                               Style="{StaticResource Text.Caption}"
+                                               Text="{Binding PreviewStateStatus}" />
+                                </WrapPanel>
+                                <WrapPanel>
+                                    <TextBlock Margin="0,0,8,0"
+                                               VerticalAlignment="Center"
+                                               Style="{StaticResource Text.Caption}"
+                                               Text="Focus" />
+                                    <Button Margin="0,0,4,4"
+                                            Tag="{x:Static local:NarrativeGraphCategory.Dialogue}"
+                                            Click="GraphLegendCategory_Click"
+                                            IsEnabled="{Binding HasDialogueCategory}"
+                                            ToolTip="Focus dialogue nodes"
+                                                Style="{StaticResource NarrativeGraphDialogueFocusButtonStyle}">
+                                        
+                                        <StackPanel Orientation="Horizontal">
+                                            <Path Width="14" Height="14" Data="{StaticResource Icon.NpcResponse}" Fill="{DynamicResource Brush.Category.Dialogue}" Stretch="Uniform" />
+                                            <TextBlock Margin="4,0,0,0" Text="Dialogue" />
+                                        </StackPanel>
+                                    </Button>
+                                    <Button Margin="0,0,4,4"
+                                            Tag="{x:Static local:NarrativeGraphCategory.Condition}"
+                                            Click="GraphLegendCategory_Click"
+                                            IsEnabled="{Binding HasConditionCategory}"
+                                            ToolTip="Focus condition nodes"
+                                                Style="{StaticResource NarrativeGraphConditionFocusButtonStyle}">
+                                        
+                                        <StackPanel Orientation="Horizontal">
+                                            <Path Width="14" Height="14" Data="{StaticResource Icon.Condition}" Fill="{DynamicResource Brush.Category.Dialogue}" Stretch="Uniform" />
+                                            <TextBlock Margin="4,0,0,0" Text="Condition" />
+                                        </StackPanel>
+                                    </Button>
+                                    <ComboBox x:Name="QuestStageFocusComboBox"
+                                              MinWidth="150"
+                                              Margin="0,0,4,4"
+                                              VerticalContentAlignment="Center"
+                                              DisplayMemberPath="DisplayLabel"
+                                              IsEnabled="{Binding HasQuestStageCategory}"
+                                              ItemsSource="{Binding QuestStageFocusOptions}"
+                                              SelectedItem="{Binding SelectedQuestStageFocus, Mode=TwoWay}"
+                                              SelectionChanged="QuestStageFocus_SelectionChanged"
+                                              ToolTip="Focus dialogue associated with a quest stage" />
+                                    <Button Margin="0,0,4,4"
+                                            Tag="{x:Static local:NarrativeGraphCategory.Scene}"
+                                            Click="GraphLegendCategory_Click"
+                                            IsEnabled="{Binding HasSceneCategory}"
+                                            ToolTip="Focus scene nodes"
+                                                Style="{StaticResource NarrativeGraphSceneFocusButtonStyle}">
+                                        
+                                        <StackPanel Orientation="Horizontal">
+                                            <Path Width="14" Height="14" Data="{StaticResource Icon.Scene}" Fill="{DynamicResource Brush.Category.Scene}" Stretch="Uniform" />
+                                            <TextBlock Margin="4,0,0,0" Text="Scene" />
+                                        </StackPanel>
+                                    </Button>
+                                    <Button Margin="0,0,4,4"
+                                            Tag="{x:Static local:NarrativeGraphCategory.Script}"
+                                            Click="GraphLegendCategory_Click"
+                                            IsEnabled="{Binding HasScriptCategory}"
+                                            ToolTip="Focus script or fragment nodes"
+                                                Style="{StaticResource NarrativeGraphScriptFocusButtonStyle}">
+                                        
+                                        <StackPanel Orientation="Horizontal">
+                                            <Path Width="14" Height="14" Data="{StaticResource Icon.Script}" Fill="{DynamicResource Brush.Category.Script}" Stretch="Uniform" />
+                                            <TextBlock Margin="4,0,0,0" Text="Script" />
+                                        </StackPanel>
+                                    </Button>
+                                    <Button Margin="0,0,4,4"
+                                            Tag="{x:Static local:NarrativeGraphCategory.Unresolved}"
+                                            Click="GraphLegendCategory_Click"
+                                            IsEnabled="{Binding HasUnresolvedCategory}"
+                                            ToolTip="Focus unresolved nodes"
+                                                Style="{StaticResource NarrativeGraphUnresolvedFocusButtonStyle}">
+                                        
+                                        <StackPanel Orientation="Horizontal">
+                                            <Path Width="14" Height="14" Data="{StaticResource Icon.Unresolved}" Fill="{DynamicResource Brush.Unresolved}" Stretch="Uniform" />
+                                            <TextBlock Margin="4,0,0,0" Text="Unresolved" />
+                                        </StackPanel>
+                                    </Button>
+                                    <Button Margin="0,0,8,4"
+                                            Click="ShowAllGraphCategories_Click"
+                                             IsEnabled="{Binding HasLegendFocus}"
+                                             ToolTip="Clear category focus and show all nodes"
+                                             local:ButtonIcon.Geometry="{StaticResource Icon.Eye}"
+                                             Content="Show All" />
+                                    <TextBlock Margin="0,0,0,4"
+                                               VerticalAlignment="Center"
+                                               Style="{StaticResource Text.Caption}"
+                                               Text="{Binding FlowSummary}" />
+                                </WrapPanel>
+                            </StackPanel>
+                            <local:StageNarrativeSummaryView x:Name="NarrativeGraphStageSummary"
+                                                              Grid.Row="1"
+                                                              DisplayMode="Compact"
+                                                              StageFocusChanged="StageNarrativeSummary_StageFocusChanged"
+                                                              ItemActivated="StageNarrativeSummary_ItemActivated" />
+                            <local:NarrativeGraphView x:Name="NarrativeGraphSurface"
+                                                      Grid.Row="2"
+                                                      GraphPointerPressed="NarrativeGraphSurface_GraphPointerPressed"
+                                                      MenuChoiceRequested="NarrativeGraphSurface_MenuChoiceRequested" />
+                        </Grid>
+                    </TabItem>
+                    <TabItem x:Name="ScriptMapTab"
+                             Header="Script Map">
+                        <Grid x:Name="ScriptMapPanel"
+                              Margin="{DynamicResource SpacingInset.Small}">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+                            <WrapPanel Margin="4,0,4,8">
+                                <TextBlock Margin="0,0,8,4"
+                                           VerticalAlignment="Center"
+                                           Style="{StaticResource Text.Caption}"
+                                           Text="Mode" />
+                                <Button x:Name="ScriptMapViewModeButton"
+                                        Margin="0,0,4,4"
+                                        Click="EnterViewMode_Click"
+                                        local:ButtonIcon.Brush="{DynamicResource Brush.Category.Dialogue}"
+                                        local:ButtonIcon.Geometry="{StaticResource Icon.Eye}"
+                                        Content="View" />
+                                <Button x:Name="ScriptMapEditModeButton"
+                                        Margin="0,0,12,4"
+                                        Click="EnterEditMode_Click"
+                                        Content="Edit"
+                                        local:ButtonIcon.Brush="{DynamicResource Brush.Category.Alias}"
+                                        local:ButtonIcon.Geometry="{StaticResource Icon.Edit}"
+                                        ToolTip="Script edits require a protected PluginBench project" />
+                                <Button Margin="0,0,6,4"
+                                        Click="FitScriptMap_Click"
+                                        Content="Fit Graph"
+                                        local:ButtonIcon.Geometry="{StaticResource Icon.Fit}"
+                                        ToolTip="Fit the script attachment map in the viewport" />
+                                <Button Margin="0,0,10,4"
+                                        Click="OpenSelectedScriptSource_Click"
+                                        IsEnabled="{Binding CanOpenSource}"
+                                        Content="Open Source"
+                                        local:ButtonIcon.Brush="{DynamicResource Brush.Category.Script}"
+                                        local:ButtonIcon.Geometry="{StaticResource Icon.Folder}"
+                                        ToolTip="Open the selected script or fragment source" />
+                                <TextBlock Margin="0,0,0,4"
+                                           VerticalAlignment="Center"
+                                           Style="{StaticResource Text.Caption}"
+                                           Text="{Binding Summary}" />
+                            </WrapPanel>
+                            <Border Grid.Row="1"
+                                    Background="{DynamicResource Brush.ApplicationBackground}"
+                                    BorderBrush="{DynamicResource Brush.Border}"
+                                    BorderThickness="1">
+                                <nodify:NodifyEditor x:Name="ScriptMapEditor"
+                                                     Connections="{Binding Connections}"
+                                                     ItemsSource="{Binding Nodes}"
+                                                     SelectedItem="{Binding SelectedNode, Mode=TwoWay}"
+                                                     PreviewMouseDoubleClick="ScriptMapEditor_PreviewMouseDoubleClick">
+                                    <nodify:NodifyEditor.ConnectionTemplate>
+                                        <DataTemplate>
+                                            <nodify:LineConnection Source="{Binding Source.Anchor}"
+                                                                   Target="{Binding Target.Anchor}"
+                                                                   Stroke="{Binding ConnectionBrush}"
+                                                                   StrokeThickness="1.5"
+                                                                   Opacity="0.8"
+                                                                   IsHitTestVisible="False"
+                                                                   SourceOffsetMode="Edge"
+                                                                   TargetOffsetMode="Edge" />
+                                        </DataTemplate>
+                                    </nodify:NodifyEditor.ConnectionTemplate>
+                                    <nodify:NodifyEditor.ItemTemplate>
+                                        <DataTemplate>
+                                            <nodify:StateNode Width="230"
+                                                              MinHeight="92"
+                                                              Anchor="{Binding Anchor, Mode=OneWayToSource}"
+                                                              Background="{DynamicResource Brush.ElevatedBackground}"
+                                                              BorderBrush="{Binding CategoryBrush}"
+                                                              BorderThickness="2"
+                                                              IsConnected="True"
+                                                              ToolTip="Double-click to open source when available">
+                                                <nodify:StateNode.Content>
+                                                    <Grid Margin="10,8">
+                                                        <Grid.RowDefinitions>
+                                                            <RowDefinition Height="Auto" />
+                                                            <RowDefinition Height="Auto" />
+                                                            <RowDefinition Height="Auto" />
+                                                        </Grid.RowDefinitions>
+                                                        <Grid>
+                                                            <Grid.ColumnDefinitions>
+                                                                <ColumnDefinition Width="Auto" />
+                                                                <ColumnDefinition Width="*" />
+                                                            </Grid.ColumnDefinitions>
+                                                            <Path Width="17"
+                                                                  Height="17"
+                                                                  Margin="0,0,7,0"
+                                                                  Data="{Binding IconGeometry}"
+                                                                  Fill="{Binding CategoryBrush}"
+                                                                  Stretch="Uniform" />
+                                                            <TextBlock Grid.Column="1"
+                                                                       FontWeight="SemiBold"
+                                                                       Text="{Binding KindLabel}" />
+                                                        </Grid>
+                                                        <TextBlock Grid.Row="1"
+                                                                   Margin="0,6,0,3"
+                                                                   Text="{Binding DisplayLabel}"
+                                                                   TextWrapping="Wrap" />
+                                                        <TextBlock Grid.Row="2"
+                                                                   Style="{StaticResource Text.Caption}"
+                                                                   Text="{Binding SourceStatus}" />
+                                                    </Grid>
+                                                </nodify:StateNode.Content>
+                                            </nodify:StateNode>
+                                        </DataTemplate>
+                                    </nodify:NodifyEditor.ItemTemplate>
+                                    <nodify:NodifyEditor.ItemContainerStyle>
+                                        <Style TargetType="{x:Type nodify:ItemContainer}"
+                                               BasedOn="{StaticResource {x:Type nodify:ItemContainer}}">
+                                            <Setter Property="Location"
+                                                    Value="{Binding Location, Mode=TwoWay}" />
+                                            <Setter Property="BorderBrush"
+                                                    Value="Transparent" />
+                                            <Style.Triggers>
+                                                <Trigger Property="IsSelected"
+                                                         Value="True">
+                                                    <Setter Property="BorderBrush"
+                                                            Value="{DynamicResource Brush.Selection}" />
+                                                    <Setter Property="BorderThickness"
+                                                            Value="2" />
+                                                </Trigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </nodify:NodifyEditor.ItemContainerStyle>
+                                </nodify:NodifyEditor>
+                            </Border>
+                        </Grid>
+                    </TabItem>
+                    <TabItem x:Name="ScribeTab" Header="Scribe">
+                        <local:ScribeView x:Name="ScribeWorkspacePanel" />
+                    </TabItem>
+                    <TabItem x:Name="StageNarrativeSummaryTab"
+                             Header="Stage Summary">
+                        <local:StageNarrativeSummaryView x:Name="StageNarrativeSummary"
+                                                         DisplayMode="Full"
+                                                         DataContext="{Binding DataContext, ElementName=NarrativeGraphPanel}"
+                                                         StageFocusChanged="StageNarrativeSummary_StageFocusChanged"
+                                                         ItemActivated="StageNarrativeSummary_ItemActivated" />
+                    </TabItem>
+                </TabControl>
+            </Border>
+
+            <GridSplitter Grid.Column="3"
+                          Width="5"
+                          HorizontalAlignment="Stretch"
+                          ResizeBehavior="PreviousAndNext"
+                          ResizeDirection="Columns" />
+
+            <local:NarrativeGraphInspectorView
+                x:Name="SelectedGraphNodeInspector"
+                Grid.Column="4"
+                ActionRequested="NarrativeGraphInspector_ActionRequested" />
+
+            <Border x:Name="ScriptMapNodeInspector"
+                    Grid.Column="4"
+                    Visibility="Collapsed"
+                    Style="{StaticResource Panel.Border}">
+                <Grid Background="{DynamicResource Brush.InspectorBackground}">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <Border Margin="-12,-12,-12,0"
+                            Padding="12"
+                            Background="{DynamicResource Brush.InspectorHeader}"
+                            BorderBrush="{DynamicResource Brush.Border}"
+                            BorderThickness="0,0,0,1">
+                        <StackPanel>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="30" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Path Width="22"
+                                      Height="22"
+                                      Margin="0,0,8,0"
+                                      Data="{Binding SelectedNode.IconGeometry}"
+                                      Fill="{Binding SelectedNode.CategoryBrush}"
+                                      Stretch="Uniform" />
+                                <StackPanel Grid.Column="1">
+                                    <TextBlock FontSize="16"
+                                               FontWeight="SemiBold"
+                                               Text="{Binding SelectedNode.DisplayLabel, TargetNullValue=Select a script-map node}" />
+                                    <TextBlock Style="{StaticResource Text.Caption}"
+                                               Text="{Binding SelectedNode.KindLabel}" />
+                                </StackPanel>
+                            </Grid>
+                            <Button Margin="0,10,0,0"
+                                    HorizontalAlignment="Left"
+                                    Click="OpenSelectedScriptSource_Click"
+                                    IsEnabled="{Binding CanOpenSource}"
+                                    local:ButtonIcon.Brush="{DynamicResource Brush.Category.Script}"
+                                    local:ButtonIcon.Geometry="{StaticResource Icon.Folder}"
+                                    Content="Open Source" />
+                        </StackPanel>
+                    </Border>
+                    <ScrollViewer Grid.Row="1"
+                                  Margin="0,10,0,0"
+                                  VerticalScrollBarVisibility="Auto">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource Text.SectionHeading}"
+                                       Text="Papyrus identity" />
+                            <TextBlock Text="{Binding SelectedNode.Node.ScriptName, TargetNullValue=(not a script)}"
+                                       TextWrapping="Wrap" />
+                            <TextBlock Margin="0,3,0,0"
+                                       Style="{StaticResource Text.Caption}"
+                                       Text="{Binding SelectedNode.Node.FragmentName}"
+                                       TextWrapping="Wrap" />
+                            <TextBlock Margin="0,3,0,0"
+                                       Style="{StaticResource Text.Caption}"
+                                       Text="{Binding SelectedNode.SourceStatus}" />
+
+                            <Expander Margin="0,10,0,0"
+                                      Header="Source Records"
+                                      IsExpanded="True">
+                                <ItemsControl ItemsSource="{Binding SelectedSourceRecords}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Margin="0,2"
+                                                       Text="{Binding}"
+                                                       TextWrapping="Wrap" />
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </Expander>
+                            <Expander Margin="0,8,0,0"
+                                      Header="Fragment Metadata"
+                                      IsExpanded="True">
+                                <ItemsControl ItemsSource="{Binding SelectedMetadata}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Margin="0,2"
+                                                       Text="{Binding}"
+                                                       TextWrapping="Wrap" />
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </Expander>
+                            <Expander Margin="0,8,0,0"
+                                      Header="Incoming Relationships">
+                                <ItemsControl ItemsSource="{Binding SelectedIncoming}" />
+                            </Expander>
+                            <Expander Margin="0,8,0,0"
+                                      Header="Outgoing Relationships">
+                                <ItemsControl ItemsSource="{Binding SelectedOutgoing}" />
+                            </Expander>
+                            <Expander Margin="0,8,0,0"
+                                      Header="Source Analysis"
+                                      IsExpanded="True"
+                                      Visibility="{Binding HasSelectedSourceAnalysis, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                <StackPanel>
+                                    <TextBlock Text="{Binding SelectedSourceAnalysis.StatusSummary}"
+                                               TextWrapping="Wrap" />
+                                    <TextBlock Margin="0,3,0,0"
+                                               Style="{StaticResource Text.Caption}"
+                                               Text="{Binding SelectedSourceAnalysis.SourceKind}" />
+                                    <TextBlock Margin="0,3,0,0"
+                                               Style="{StaticResource Text.Caption}"
+                                               Text="{Binding KnowledgeStatus}"
+                                               TextWrapping="Wrap" />
+                                    <TextBlock Margin="0,8,0,2"
+                                               FontWeight="SemiBold"
+                                               Text="Ordered call evidence" />
+                                    <ItemsControl ItemsSource="{Binding SelectedSourceAnalysisCalls}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Border Margin="0,2" Padding="6"
+                                                        Style="{StaticResource Panel.Border}">
+                                                    <StackPanel>
+                                                        <TextBlock Text="{Binding Header}"
+                                                                   TextWrapping="Wrap"
+                                                                   FontWeight="SemiBold" />
+                                                        <TextBlock Margin="0,2,0,0"
+                                                                   Text="{Binding DefinitionSummary}"
+                                                                   TextWrapping="Wrap" />
+                                                        <TextBlock Margin="0,2,0,0"
+                                                                   Text="{Binding DefinitionStatus}"
+                                                                   Style="{StaticResource Text.Caption}"
+                                                                   TextWrapping="Wrap" />
+                                                        <TextBlock Margin="0,2,0,0"
+                                                                   Text="{Binding Diagnostic}"
+                                                                   Foreground="{DynamicResource Brush.DiagnosticWarning}"
+                                                                   TextWrapping="Wrap" />
+                                                    </StackPanel>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                    <TextBlock Margin="0,8,0,2"
+                                               FontWeight="SemiBold"
+                                               Text="Diagnostics" />
+                                    <ItemsControl ItemsSource="{Binding SelectedSourceAnalysisDiagnostics}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <TextBlock Margin="0,2"
+                                                           Text="{Binding}"
+                                                           TextWrapping="Wrap" />
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </Expander>
+                            <Border Margin="0,12,0,0"
+                                    Padding="8"
+                                    Background="{DynamicResource Brush.ElevatedBackground}"
+                                    BorderBrush="{DynamicResource Brush.DiagnosticWarning}"
+                                    BorderThickness="1">
+                                <TextBlock Text="Script Map reports VMAD attachment and fragment ownership only. It does not infer Papyrus execution order or behavior."
+                                           TextWrapping="Wrap" />
+                            </Border>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <GridSplitter x:Name="DiagnosticsGridSplitter"
+                      Grid.Row="2"
+                      Height="5"
+                      VerticalAlignment="Stretch"
+                      ResizeBehavior="PreviousAndNext"
+                      ResizeDirection="Rows" />
+
+        <Border x:Name="DiagnosticsPanel"
+                Grid.Row="3"
+                Padding="8"
+                Style="{StaticResource Panel.Border}">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition x:Name="DiagnosticsContentRow"
+                                   Height="*" />
+                </Grid.RowDefinitions>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Style="{StaticResource Text.SectionHeading}"
+                               Margin="0,0,0,6"
+                               Text="Diagnostics" />
+                    <StackPanel Grid.Column="1"
+                                Orientation="Horizontal">
+                        <Button x:Name="UndockDiagnosticsButton"
+                                MinWidth="72"
+                                Margin="0,0,6,0"
+                                Click="UndockDiagnostics_Click"
+                                Content="Undock"
+                                local:ButtonIcon.Brush="{DynamicResource Brush.Category.Dialogue}"
+                                local:ButtonIcon.Geometry="{StaticResource Icon.Undock}"
+                                ToolTip="Open diagnostics in a resizable window" />
+                        <Button x:Name="ToggleDiagnosticsButton"
+                                Padding="6,2"
+                                Click="ToggleDiagnostics_Click"
+                                Content="Collapse"
+                                local:ButtonIcon.Geometry="{StaticResource Icon.Eye}"
+                                ToolTip="Collapse diagnostics" />
+                    </StackPanel>
+                </Grid>
+                <ListBox x:Name="DiagnosticsListBox"
+                         Grid.Row="1"
+                         SelectionChanged="DiagnosticsListBox_SelectionChanged"
+                         ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                         ScrollViewer.VerticalScrollBarVisibility="Auto">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <Grid Margin="3">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="18" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Path x:Name="DiagnosticIcon"
+                                      Width="14"
+                                      Height="14"
+                                      VerticalAlignment="Top"
+                                      Data="{StaticResource Icon.Information}"
+                                      Fill="{DynamicResource Brush.DiagnosticInformation}"
+                                      Stretch="Uniform" />
+                                <StackPanel Grid.Column="1">
+                                    <TextBlock FontWeight="SemiBold"
+                                               Text="{Binding Severity}" />
+                                    <TextBlock Style="{StaticResource Text.Body}"
+                                               Text="{Binding Message}"
+                                               TextWrapping="Wrap" />
+                                    <TextBlock Style="{StaticResource Text.Caption}"
+                                               Text="{Binding SourceContext}"
+                                               TextWrapping="Wrap" />
+                                </StackPanel>
+                            </Grid>
+                            <DataTemplate.Triggers>
+                                <DataTrigger Binding="{Binding Severity}"
+                                             Value="Warning">
+                                    <Setter TargetName="DiagnosticIcon"
+                                            Property="Data"
+                                            Value="{StaticResource Icon.Warning}" />
+                                    <Setter TargetName="DiagnosticIcon"
+                                            Property="Fill"
+                                            Value="{DynamicResource Brush.DiagnosticWarning}" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding Severity}"
+                                             Value="Error">
+                                    <Setter TargetName="DiagnosticIcon"
+                                            Property="Data"
+                                            Value="{StaticResource Icon.Error}" />
+                                    <Setter TargetName="DiagnosticIcon"
+                                            Property="Fill"
+                                            Value="{DynamicResource Brush.DiagnosticError}" />
+                                </DataTrigger>
+                            </DataTemplate.Triggers>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

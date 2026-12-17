@@ -1,0 +1,54 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:NarrativeWorkbench.ReferenceBuilder.Avalonia"
+        x:Class="NarrativeWorkbench.ReferenceBuilder.Avalonia.MainWindow"
+        x:DataType="local:ReferenceBuilderViewModel"
+        mc:Ignorable="d"
+        Width="820" Height="570" MinWidth="640" MinHeight="440"
+        Icon="/Assets/NarrativeWorkbench.ico"
+        Title="NWREF Builder">
+  <Grid Margin="12" RowDefinitions="Auto,Auto,Auto,*">
+    <StackPanel>
+      <TextBlock Classes="heading" Text="NWREF Identity and Actor Cache Builder" />
+      <TextBlock Margin="0,4,0,0" Classes="caption"
+                 Text="Builds a verified, read-only identity cache from one Skyrim plugin. The source plugin is never modified." />
+    </StackPanel>
+
+    <Border Grid.Row="1" Margin="0,12,0,8" Classes="panel">
+      <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="110,*,Auto">
+        <TextBlock VerticalAlignment="Center" Classes="caption" Text="Source plugin" />
+        <TextBox Grid.Column="1" Margin="0,0,8,8" IsEnabled="{Binding CanBuild}" Text="{Binding SourcePath}" />
+        <Button Grid.Column="2" Margin="0,0,0,8" IsEnabled="{Binding CanBuild}" Click="BrowseSourceClicked" Content="Browse..." />
+        <TextBlock Grid.Row="1" VerticalAlignment="Center" Classes="caption" Text="Output cache" />
+        <TextBox Grid.Row="1" Grid.Column="1" Margin="0,0,8,0" IsEnabled="{Binding CanBuild}" Text="{Binding OutputPath}" />
+        <Button Grid.Row="1" Grid.Column="2" IsEnabled="{Binding CanBuild}" Click="BrowseOutputClicked" Content="Save As..." />
+      </Grid>
+    </Border>
+
+    <Grid Grid.Row="2" Margin="0,0,0,8" ColumnDefinitions="Auto,Auto,*,Auto">
+      <Button MinWidth="112" IsEnabled="{Binding CanBuild}" Click="BuildClicked" Content="Build Reference" />
+      <Button Grid.Column="1" Margin="8,0,0,0" IsVisible="{Binding IsRunning}" Click="CancelClicked" Content="Cancel" />
+      <ProgressBar Grid.Column="2" Margin="12,0" VerticalAlignment="Center" IsIndeterminate="True" IsVisible="{Binding IsRunning}" />
+      <TextBlock Grid.Column="3" VerticalAlignment="Center" Classes="caption" Text="{Binding Elapsed}" />
+    </Grid>
+
+    <Grid Grid.Row="3" RowDefinitions="Auto,Auto,*">
+      <Border Padding="10" Classes="panel">
+        <StackPanel>
+          <TextBlock FontWeight="SemiBold" Text="{Binding Status}" />
+          <TextBlock Margin="0,5,0,0" Classes="caption" Text="{Binding RecordSummary}" TextWrapping="Wrap" />
+        </StackPanel>
+      </Border>
+      <TextBlock Grid.Row="1" Classes="section-heading" Text="Diagnostics and verification" />
+      <TextBox Grid.Row="2"
+               AcceptsReturn="True"
+               IsReadOnly="True"
+               Text="{Binding Diagnostics}"
+               TextWrapping="Wrap"
+               ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+               ScrollViewer.VerticalScrollBarVisibility="Auto" />
+    </Grid>
+  </Grid>
+</Window>
